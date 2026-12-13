@@ -92,7 +92,6 @@ export default function SelfStatsPage() {
   const [queueFilter, setQueueFilter] = useState<StatsQueueFilter>('All')
   const [timeFilter, setTimeFilter] = useState<StatsTimeFilter>('All')
 
-  // API-backed (placeholders until endpoints exist)
   const [ratingHistory, setRatingHistory] = useState<RatingPoint[] | null>(null)
   const [standing, setStanding] = useState<LeaderboardStanding | null>(null)
 
