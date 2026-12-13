@@ -33,7 +33,7 @@ const RADAR_FLOOR = 15
 
 function PlaystyleRadar({ totals, colorVar, fallback }: { totals: RoleTotals; colorVar: string; fallback: string }) {
   const color = themeColor(colorVar, fallback)
-  const gridColor = themeColor('--theme-surface-border', '#3f3f46')
+  const gridColor = themeColor('--theme-surface-raised', '#3f3f46')
   const labelColor = themeColor('--theme-char-subtle', '#a1a1aa')
 
   const averages = AXES.map(a => totals[a.key] / totals.games)
@@ -110,7 +110,7 @@ export default function RolesSection({ roles }: { roles: SelfStats['roles'] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <RoleSection role="Forward" totals={roles.Forward} colorVar="--theme-primary" fallback="#7c5cff" />
-      <RoleSection role="Goalie" totals={roles.Goalie} colorVar="--theme-secondary" fallback="#22d3ee" />
+      <RoleSection role="Goalie" totals={roles.Goalie} colorVar="--theme-primary" fallback="#22d3ee" />
     </div>
   )
 }
