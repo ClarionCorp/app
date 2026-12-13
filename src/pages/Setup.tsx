@@ -46,7 +46,7 @@ export default function SetupPage() {
     async function fetchPrivacy() {
       try {
         setPrivacyError(null);
-        const res = await fetch(`${AiMiAPI}/v3/legal/privacy`, {
+        const res = await fetch(`${AiMiAPI}/v1/legal/privacy`, {
           method: 'GET',
           headers: { 'Accept': 'application/json' }
         });
@@ -99,7 +99,7 @@ export default function SetupPage() {
                     transition={{ duration: 0.15 }}
                   >
                     <img
-                      src="/aimi/Custom_Welcome_1.webp"
+                      src="/aimi/Wave.webp"
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_75%,transparent_95%)]"
                     />
                     <div className="flex flex-col gap-2">
@@ -130,7 +130,7 @@ export default function SetupPage() {
                     transition={{ duration: 0.15 }}
                   >
                     <img
-                      src="/aimi/Custom_Welcome_3.webp"
+                      src="/aimi/Gear.webp"
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_90%,transparent)]"
                     />
                     <div className="flex flex-col gap-2">
@@ -170,8 +170,8 @@ export default function SetupPage() {
                     transition={{ duration: 0.15 }}
                   >
                     <img
-                      src="/aimi/HALT.png"
-                      className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_75%,transparent)]"
+                      src="/aimi/Stop.webp"
+                      className="h-48 w-auto self-center -mt-20 rounded-lg object-contain"
                     />
                     <div className="flex flex-col gap-2">
                       <p className="text-lg font-semibold text-char">Player Access Tokens</p>
@@ -212,7 +212,10 @@ export default function SetupPage() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.15 }}
                   >
-                    <img src={''} className="h-40 w-40 self-center -mt-20 rounded-lg object-contain bg-surface-overlay mask-[linear-gradient(to_bottom,black_60%,transparent)]" />
+                    <img
+                      src="/aimi/Read.webp"
+                      className="h-36 w-auto self-center -mt-20 rounded-lg object-contain"
+                    />
                     <div className="flex flex-col gap-2">
                       <div className="flex items-baseline justify-between">
                         <p className="text-lg font-semibold text-char">Privacy Policy</p>
@@ -264,7 +267,7 @@ export default function SetupPage() {
                     transition={{ duration: 0.15 }}
                   >
                     <img
-                      src="/aimi/Custom_Welcome_2.webp"
+                      src="/aimi/Whisper_F6.webp"
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_95%,transparent)]"
                     />
                     <div className="flex flex-col gap-2">

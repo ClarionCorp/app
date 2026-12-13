@@ -53,7 +53,7 @@ export default function HomePage() {
       case 'ACCOUNT_CHANGE':
         showDialogue({
           variant: 'info',
-          image: '/aimi/Custom_Welcome_3.webp',
+          image: '/aimi/Gear.webp',
           title: 'App Reloaded!',
           message: `It appears you changed account without restarting the app. I've gone ahead and done that for you now. Happy Striking!`,
           xlImage: true,
@@ -85,7 +85,7 @@ export default function HomePage() {
           transition={{ duration: 0.4, ease: "easeOut" }}
         >
           <img
-            src={'/aimi/Custom_Greeting.webp'}
+            src={'/aimi/Full_Body.webp'}
             className="absolute z-0 -left-16 -bottom-36 w-96 aspect-square rounded-xl object-cover object-top brightness-90 antialiased"
             style={{
               maskImage: 'linear-gradient(to bottom, black 90%, transparent 100%)',
