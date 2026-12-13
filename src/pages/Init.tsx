@@ -179,9 +179,9 @@ export default function InitializationPage() {
         if (updateCheck.updateAvailable) {
           showDialogue({
             variant: 'info' as const,
-            title: 'Update Available!',
+            title: `Update Available! (${updateCheck.release?.tag_name})`,
             message: `The latest version is ${updateCheck.latest} and this app is on ${version}. Grab the new version for new features and the latest fixes!`,
-            image: '/aimi/Yapping.gif',
+            image: '/aimi/Whisper.webp',
             buttons: [
               {
                 label: 'View Release',

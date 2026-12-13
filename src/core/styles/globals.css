@@ -224,7 +224,7 @@
   --theme-surface: #e2e2e2;
   --theme-surface-border: #c4c4c4;
   --theme-surface-subtle: #dfdfdf;
-  --theme-surface-raised: #e4dde5;
+  --theme-surface-raised: #d6d3d6;
   --theme-surface-overlay: #d4d2d4;
   --theme-surface-active: #b6b6b6;
   --theme-primary: #dd52cb;
@@ -281,7 +281,7 @@
   --theme-surface: #e2e2e2;
   --theme-surface-border: #c4c4c4;
   --theme-surface-subtle: #dfdfdf;
-  --theme-surface-raised: #e4dde5;
+  --theme-surface-raised: #d1d8d2;
   --theme-surface-overlay: #d4d2d4;
   --theme-surface-active: #b6b6b6;
   --theme-primary: #109910;
@@ -731,7 +731,7 @@
   --theme-dialogue-success-subtle: #14532d;
 }
 
-/* Finii (idk yet) */
+/* Finii (Circus) */
 [data-theme="Finii"] {
   --theme-background: #120a13;
   --theme-background-border: #1f132c;
@@ -743,7 +743,7 @@
   --theme-surface: #140f1b;
   --theme-surface-border: #191a1b;
   --theme-surface-subtle: #22182e;
-  --theme-surface-raised: #221924;
+  --theme-surface-raised: #2f2331;
   --theme-surface-overlay: #6e83dd;
   --theme-surface-active: #3c4672;
   --theme-primary: #98d0fe;

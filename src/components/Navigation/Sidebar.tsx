@@ -12,6 +12,7 @@ import {
   ClockCounterClockwiseIcon,
   InfoIcon,
   BroadcastIcon,
+  UserIcon,
 } from '@phosphor-icons/react';
 import { NAV_ITEMS } from '../../core/objects/navigation';
 import { collapsedWidth, expandedWidth, widthTransition } from './NavCorner';
@@ -21,6 +22,7 @@ import { OverlayModal } from './OverlayModal';
 const ICON_MAP: Record<string, React.ReactNode> = {
   match: <ChartBarIcon size={18} weight="duotone" />,
   history: <ClockCounterClockwiseIcon size={18} weight="duotone" />,
+  me: <UserIcon size={18} weight="duotone" />,
   cgm: <GameControllerIcon size={18} weight="duotone" />,
   cqm: <QueueIcon size={18} weight="duotone" />,
   mods: <PuzzlePieceIcon size={18} weight="duotone" />,
