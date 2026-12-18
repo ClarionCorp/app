@@ -21,7 +21,7 @@ export function SettingRow({ title, subtitle, children, vertical, stretch, disab
 
 export function SettingGroup({ label, children }: { label?: string; children: React.ReactNode }) {
   return (
-    <div className="mb-6">
+    <div className={`mb-6 rounded-xl bg-surface/40 border border-surface-border px-4 *:mb-0 ${label ? 'pt-3' : ''}`}>
       {label && (
         <span className="block px-1 mb-1 text-[11px] font-semibold text-char-subtle uppercase tracking-wider">
           {label}

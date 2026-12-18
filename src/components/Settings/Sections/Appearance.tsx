@@ -128,11 +128,12 @@ const PREVIEW_PLAYER: MatchPlayersTable = {
   normGames: 312,
   rankedGames: 312,
   playstyle: null,
-  knockouts: null,
+  knockouts: 2,
   smurfProbability: 'none',
   queueMates: [],
   nameplate: {
     nameplateId: 'NameplateData_OmegaStrikers',
     nameplateUrl: `https://api.clarioncorp.net/assets/nameplate/NameplateData_OmegaStrikers.webp`
   },
+  profile: null
 };

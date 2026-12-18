@@ -93,50 +93,48 @@ export function AccountSettings() {
 
   return (
     <>
-      <div className="rounded-xl bg-surface/40 border border-surface-border px-4 pt-3 mb-6 *:mb-0">
-        <SettingGroup label="Player Profile Options">
-          <SettingRow
-            title="Favorite Map"
-            subtitle="Shown on your public profile."
-            disabled={!loaded}
-          >
-            <SettingSelect value={favoriteMap} options={MAP_OPTIONS} labels={MAP_LABELS} onChange={changeMap} />
-          </SettingRow>
+      <SettingGroup label="Player Profile Options">
+        <SettingRow
+          title="Favorite Map"
+          subtitle="Shown on your public profile."
+          disabled={!loaded}
+        >
+          <SettingSelect value={favoriteMap} options={MAP_OPTIONS} labels={MAP_LABELS} onChange={changeMap} />
+        </SettingRow>
 
-          <SettingRow
-            title="Favorite Playstyle"
-            subtitle="The playstyle badge shown on your public profile."
-            disabled={!loaded}
-          >
-            <SettingSelect value={favoritePlaystyle} options={PLAYSTYLE_OPTIONS} onChange={changePlaystyle} />
-          </SettingRow>
+        <SettingRow
+          title="Favorite Playstyle"
+          subtitle="The playstyle badge shown on your public profile."
+          disabled={!loaded}
+        >
+          <SettingSelect value={favoritePlaystyle} options={PLAYSTYLE_OPTIONS} onChange={changePlaystyle} />
+        </SettingRow>
 
-          <SettingRow
-            title="Common Bans"
-            subtitle={`Strikers you don't like playing against. Only your teammates can see this. (${bans.length}/${MAX_BANS})`}
-            vertical
-            disabled={!loaded}
-          >
-            <div className="flex flex-wrap gap-2">
-              {characters.map(c => {
-                const selected = bans.includes(c.id);
-                const locked = !selected && bans.length >= MAX_BANS;
-                return (
-                  <button
-                    key={c.id}
-                    title={c.name}
-                    disabled={locked}
-                    onClick={() => toggleBan(c.id)}
-                    className={`size-16 rounded-lg overflow-hidden border-2 transition-all duration-100 ${locked ? 'border-surface-border opacity-20 cursor-not-allowed' : selected ? 'border-match-loss p-0.5 cursor-pointer' : 'border-surface-border opacity-50 hover:opacity-80 cursor-pointer'}`}
-                  >
-                    <img src={c.images.portrait} alt={c.name} className="size-full object-cover" />
-                  </button>
-                );
-              })}
-            </div>
-          </SettingRow>
-        </SettingGroup>
-      </div>
+        <SettingRow
+          title="Common Bans"
+          subtitle={`Strikers you don't like playing against. Only your teammates can see this. (${bans.length}/${MAX_BANS})`}
+          vertical
+          disabled={!loaded}
+        >
+          <div className="flex flex-wrap gap-2">
+            {characters.map(c => {
+              const selected = bans.includes(c.id);
+              const locked = !selected && bans.length >= MAX_BANS;
+              return (
+                <button
+                  key={c.id}
+                  title={c.name}
+                  disabled={locked}
+                  onClick={() => toggleBan(c.id)}
+                  className={`size-16 rounded-lg overflow-hidden border-2 transition-all duration-100 ${locked ? 'border-surface-border opacity-20 cursor-not-allowed' : selected ? 'border-match-loss p-0.5 cursor-pointer' : 'border-surface-border opacity-50 hover:opacity-80 cursor-pointer'}`}
+                >
+                  <img src={c.images.portrait} alt={c.name} className="size-full object-cover" />
+                </button>
+              );
+            })}
+          </div>
+        </SettingRow>
+      </SettingGroup>
     </>
   );
 }
