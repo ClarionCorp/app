@@ -18,6 +18,7 @@ import { updateSession } from "./sessions";
 import { AiMiAPI } from "../constants";
 import { GOALIE_GEAR } from "../objects/trainings";
 import { POSTMatchHistoryPlayerV1, POSTMatchHistoryV1 } from "../../types/appAPI";
+import { fetchPlayerProfile } from "./appAPI";
 
 const diffSeconds = (a: Date, b: Date) => Math.abs(b.getTime() - a.getTime()) / 1000;
 const flags =  ['blockapp', 'eusl', 'bub', 'osas', 'euos'];
@@ -84,6 +85,7 @@ export async function updatePlayers(data: PlayersJSON) {
     try {
       const playerStats = await fetchPlayerStats(localPlayer.username, localPlayer.playerId, mode);
       const inferredQueueMates = await getInferredQueueMates(localPlayer.username);
+      const profile = await fetchPlayerProfile(localPlayer.playerId);
       await db.update(matchPlayers).set({
         rating: playerStats.rating, // will be 0 if not found
         favChar: playerStats.favChar ?? undefined,
@@ -98,6 +100,7 @@ export async function updatePlayers(data: PlayersJSON) {
         nameplate: playerStats.nameplate,
         peakRating: playerStats.peakRating,
         queueMates: inferredQueueMates ? inferredQueueMates.queuemates : [],
+        ...(profile && { profile }), // only add if whole is not null (no errors)
       }).where(eq(matchPlayers.username, localPlayer.username));
     } catch (e) {
       console.warn(`No rank data could be found for ${localPlayer.username}.`);

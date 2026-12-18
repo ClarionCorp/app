@@ -1,6 +1,7 @@
 // This refers to the Ai.Mi App API at https://api.aimis.app.
 
 import { AppAPIRegion } from "../core/objects/regions"
+import { PlaystyleEnum } from "../core/overlay";
 import { Map } from "./clarion";
 import { GithubRelease } from "./github"
 
@@ -103,6 +104,17 @@ export type DetailedMap = Map & {
 export type CombinedMaps = {
   active: DetailedMap[],
   all: Map[]
+}
+
+// /v1/profile/:playerId
+export type PlayerProfile = {
+  playerId: string, // just the same thing back
+  favoriteMapId: string | null,
+  favoritePlaystyle: PlaystyleEnum | null,
+  commonBansById: string[],
+  donator: boolean, // future use
+  updatedAt: Date | null,
+  createdAt?: Date,
 }
 
 

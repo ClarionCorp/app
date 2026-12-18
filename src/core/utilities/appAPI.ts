@@ -1,7 +1,7 @@
 // This refers to the Ai.Mi App API at https://api.aimis.app.
 
 import { eq } from "drizzle-orm";
-import { GETOnlinePlayersV3, OnlineHistoryV3, OnlineObjectV3, VersionCheck } from "../../types/appAPI";
+import { GETOnlinePlayersV3, OnlineHistoryV3, OnlineObjectV3, PlayerProfile, VersionCheck } from "../../types/appAPI";
 import { AiMiAPI, version } from "../constants";
 import { db } from "../database/driver";
 import { getAppSettings, getAuthTokens, getUser } from "../database/queries";
@@ -99,6 +99,16 @@ export async function requestPAT(): Promise<boolean> {
     console.error(`Something went fatally wrong while requesting a PAT!`, e);
     return false;
   }
+}
+
+// Returns defaults if none are set (nulls)
+// Only returns whole null if errored
+export async function fetchPlayerProfile(playerId: string): Promise<PlayerProfile | null> {
+  const res = await fetchAppAPI(`/v1/profile/${playerId}`, 'GET');
+  if (!res) return null;
+
+  const data = await res.json() as PlayerProfile;
+  return data;
 }
 
 // AppAPI Communication Proxy function

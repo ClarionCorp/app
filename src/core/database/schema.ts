@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
 import { MatchPlayer, TimelineEntry } from "../../types/ue4ss";
 import { Nameplate, QueueStates } from "../../types/database";
-import { PreferredDataSources, QueueCounts, ReleaseChannel } from "../../types/appAPI";
+import { PlayerProfile, PreferredDataSources, QueueCounts, ReleaseChannel } from "../../types/appAPI";
 import { ProminentChar } from "../utilities/players";
 import { PlayerSeason, Playstyle, SmurfConfidence } from "../../types/clarion";
 import { OdyRegion } from "../objects/regions";
@@ -121,6 +121,7 @@ export const matchPlayers = sqliteTable("matchPlayers", {
   smurfProbability: text("smurfProbability").$type<SmurfConfidence>().notNull().default('none'),
   queueMates: text("queueMates", { mode: "json" }).$type<string[]>().notNull().default([]),
   nameplate: text("nameplate", { mode: "json" }).$type<Nameplate>(),
+  profile: text("profile", { mode: "json" }).$type<PlayerProfile>(),
 });
 
 // Basic list of previous matches for local match history

@@ -365,6 +365,13 @@
       "when": 1794197685485,
       "tag": "0051_gorgeous_ultragirl",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "6",
+      "when": 1797586965501,
+      "tag": "0052_heavy_wendell_rand",
+      "breakpoints": true
     }
   ]
 }
