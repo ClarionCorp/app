@@ -104,6 +104,7 @@ export async function requestPAT(): Promise<boolean> {
 // AppAPI Communication Proxy function
 // urlStub is everything after the const. e.g. "/v3/pat/request"
 // body should be a const object, not stringified JSON
+/** Automatically appends and refreshes PAT if needed */
 export async function fetchAppAPI(urlStub: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', body?: string): Promise<Response | null> {
   try {
     const auth = await getAuthTokens();
@@ -118,19 +119,19 @@ export async function fetchAppAPI(urlStub: string, method: 'GET' | 'POST' | 'PAT
       ...(body && { body })
     });
 
-    const data = await req.clone().json(); // clone so callers can still read the body
     if (!req.ok) {
+      const data = await req.clone().json().catch(() => null); // clone so callers can still read the body; may be empty
       const loopBreaker = sessionStorage.getItem('AppAPI_LoopBreaker');
       if (req.status == 401 && !loopBreaker) { // request new PAT and try again (if loopbreaker hasn't been tripped yet)
         const patStatus = await requestPAT();
         if (!patStatus) { throw new Error(`Request failed due to invalid PAT, and helper failed to request a new one. Cancelling request.`) };
         const refetch = await fetchAppAPI(urlStub, method, body);
         if (!refetch) { throw new Error(`Refetch request failed, despite having a valid PAT!`) };
-        return req;
+        return refetch;
       } else if (req.status == 404) {
         return req;
       } else {
-        throw new Error(`Received an incorrect response from AppAPI! ${JSON.stringify(data.error, null, 1)}`);
+        throw new Error(`Received an incorrect response from AppAPI! ${JSON.stringify(data?.error, null, 1)}`);
       }
     }
 

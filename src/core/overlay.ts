@@ -33,7 +33,7 @@ export type PlaystyleEnum =
   | 'GENERIC_GOALIE'
   | 'GENERIC_FORWARD';
 
-const playstyleToEnum: Record<PlaystyleType, PlaystyleEnum> = {
+export const playstyleToEnum: Record<PlaystyleType, PlaystyleEnum> = {
   'Brawler': 'BRAWLER',
   'Midfielder': 'MIDFIELDER',
   'Hard Forward': 'HARD_FORWARD',
