@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { getCharName, getQueueName } from '../../core/objects/ody'
 import { CheckIcon } from '@phosphor-icons/react'
@@ -24,16 +24,21 @@ function formatRelativeTime(date: Date): string {
   return `${Math.floor(diff / 31557600)}y ago`
 }
 
-export default function IndividualMatch({ row, myPlayerId }: { row: MatchHistoryTable; myPlayerId: string | null }) {
-  const [isExpanded, setIsExpanded] = useState(false)
+export default function IndividualMatch({ row, myPlayerId, focused = false }: { row: MatchHistoryTable; myPlayerId: string | null; focused: boolean }) {
+  const [isExpanded, setIsExpanded] = useState(focused)
   const [timelineModalOpen, setTimelineModalOpen] = useState(false)
   const [customImgs, setUseCustomImgs] = useState<boolean>(true);
+  const rootRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
     getAppSettings().then(s => {
       if (s) setUseCustomImgs(s.useCustomCharArt);
     });
   }, []);
+
+  useEffect(() => {
+    if (focused) rootRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [focused]);
 
   const myPlayer = row.players.find(p => p.playerId === myPlayerId)
   if (!myPlayer) return null
@@ -77,6 +82,7 @@ export default function IndividualMatch({ row, myPlayerId }: { row: MatchHistory
 
   return (
     <div
+      ref={rootRef}
       className={clsx(
         'w-full rounded-lg border overflow-hidden relative min-w-0',
         row.wonGame

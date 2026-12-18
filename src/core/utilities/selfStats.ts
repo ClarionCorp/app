@@ -48,7 +48,7 @@ export type SelfStats = {
   totalSeconds: number,
   currentStreak: { won: boolean, count: number } | null,
   bestWinStreak: number,
-  recentForm: boolean[], // newest first
+  recentForm: { id: number, won: boolean }[], // newest first
   roles: Record<MatchPlayer['role'], RoleTotals>,
   characters: CharacterTotals[],
   maps: MapTotals[],
@@ -94,6 +94,7 @@ export function computeSelfStats(matches: MatchHistoryTable[]): SelfStats {
   let mvps = 0;
   let totalSeconds = 0;
   const results: boolean[] = [];
+  const recentForm: SelfStats['recentForm'] = [];
 
   for (const m of matches) {
     const me = m.players.find(p => p.playerId === m.playerId);
@@ -102,6 +103,7 @@ export function computeSelfStats(matches: MatchHistoryTable[]): SelfStats {
     games++;
     totalSeconds += m.duration;
     results.push(m.wonGame);
+    recentForm.push({ id: m.id, won: m.wonGame });
     if (m.wonGame) wins++;
     if (me.mvp) mvps++;
 
@@ -163,7 +165,7 @@ export function computeSelfStats(matches: MatchHistoryTable[]): SelfStats {
     totalSeconds,
     currentStreak,
     bestWinStreak,
-    recentForm: results.slice(0, 50),
+    recentForm: recentForm.slice(0, 50),
     roles,
     characters: [...characters.values()].sort(byGames),
     maps: [...maps.values()].sort(byGames),

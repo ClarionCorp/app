@@ -8,6 +8,7 @@ import { characters } from '../core/objects/characters'
 import { Dropdown, type DropdownItem } from '../components/UI/Dropdown'
 import { CaretDownIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
 import IndividualMatch from '../components/MatchHistory/IndividualMatch'
+import { useLocation } from 'react-router-dom'
 
 type MatchHistoryRow = typeof matchHistory.$inferSelect
 
@@ -22,8 +23,8 @@ function FilterButton({
   onClear: () => void
   items: DropdownItem[]
 }) {
-  const [open, setOpen] = useState(false)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div className="relative">
@@ -58,19 +59,22 @@ function FilterButton({
 }
 
 export default function MatchHistoryPage() {
-  const [matches, setMatches] = useState<MatchHistoryRow[]>([])
-  const [users, setUsers] = useState<UserTable[]>([])
-  const [loading, setLoading] = useState(true)
+  const [matches, setMatches] = useState<MatchHistoryRow[]>([]);
+  const [users, setUsers] = useState<UserTable[]>([]);
+  const [loading, setLoading] = useState(true);
   const pageSize = 25;
 
-  const [queueFilter, setQueueFilter] = useState<string | null>(null)
-  const [mapFilter, setMapFilter] = useState<string | null>(null)
-  const [accountFilter, setAccountFilter] = useState<string | null>(null)
-  const [characterFilter, setCharacterFilter] = useState<string | null>(null)
+  const [queueFilter, setQueueFilter] = useState<string | null>(null);
+  const [mapFilter, setMapFilter] = useState<string | null>(null);
+  const [accountFilter, setAccountFilter] = useState<string | null>(null);
+  const [characterFilter, setCharacterFilter] = useState<string | null>(null);
 
-  const [playerSearch, setPlayerSearch] = useState('')
-  const [visibleCount, setVisibleCount] = useState(pageSize)
-  const sentinelRef = useRef<HTMLDivElement>(null)
+  const [playerSearch, setPlayerSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(pageSize);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  const location = useLocation();
+  const targetMatchId = (location.state as { matchId?: number } | null)?.matchId ?? null;
 
   useEffect(() => {
     async function load() {
@@ -81,6 +85,13 @@ export default function MatchHistoryPage() {
     }
     load()
   }, [])
+
+  // Auto scroll/open target match (redirected in)
+  useEffect(() => {
+    if (loading || targetMatchId == null) return;
+    const index = matches.findIndex(m => m.id === targetMatchId)
+    if (index >= pageSize) setVisibleCount(index + 1);
+  }, [loading, targetMatchId])
 
   useEffect(() => {
     setVisibleCount(pageSize)
@@ -221,6 +232,7 @@ export default function MatchHistoryPage() {
                 key={match.id}
                 row={match}
                 myPlayerId={match.playerId}
+                focused={match.id === targetMatchId}
               />
             ))}
           </div>
