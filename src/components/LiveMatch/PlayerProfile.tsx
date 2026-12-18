@@ -5,11 +5,13 @@ import {
   HeartIcon,
   LockSimpleIcon,
   SmileySadIcon,
+  TargetIcon,
 } from '@phosphor-icons/react';
 import { MatchPlayersTable } from '../../types/database';
 import { SmurfConfidence } from '../../types/clarion';
 import { getRankFromLP } from '../../core/objects/ranks';
 import { getCharacterFromId } from '../../core/objects/characters';
+import { getMapObjectFromID } from '../../core/objects/maps';
 import { convertPlaystyleToLabel, getPlaystyleClass, ProminentChar } from '../../core/utilities/players';
 import { getClampedPopoverPosition } from '../../core/utilities/popover';
 import RankIcon from '../Rank';
@@ -81,6 +83,7 @@ function CharacterCell({ char }: { char: ProminentChar | undefined }) {
 export default function PlayerProfile({
   player,
   obfuscate = false,
+  isEnemy = false,
   children,
 }: {
   player: MatchPlayersTable;
@@ -107,9 +110,6 @@ export default function PlayerProfile({
 
   const rankInfo = getRankFromLP(player.rating);
   const peakRankInfo = player.peakRating?.peakRating ? getRankFromLP(player.peakRating.peakRating) : null;
-  const roleKey = (player.role?.toLowerCase() ?? null) as 'forward' | 'goalie' | null;
-  const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
-  const playstyleClass = getPlaystyleClass(playstyleType);
 
   const queueRows: { label: string; queue: 'Normal' | 'Ranked'; games: number | null | undefined; winrate: number | null | undefined }[] = [
     { label: 'Normal', queue: 'Normal', games: player.normGames, winrate: player.normWR },
@@ -120,6 +120,11 @@ export default function PlayerProfile({
   const favoritePlaystyle = player.profile?.favoritePlaystyle; // PlaystyleEnum | null | undefined
   const favoritePsLabel = favoritePlaystyle ? convertPlaystyleToLabel(favoritePlaystyle) : null;
   const favoritePsClass = getPlaystyleClass(favoritePsLabel);
+  const favoriteMap = player.profile?.favoriteMapId ? getMapObjectFromID(player.profile.favoriteMapId) : null;
+  const showMap = !!favoriteMap?.mapId; // getMapObjectFromID returns an empty 'Unknown' map for unrecognised ids
+  const showTarget = !obfuscate && !!favoritePsLabel;
+  const commonBans = !isEnemy ? (player.profile?.commonBansById ?? []) : []; // bans are teammate-only
+  const showProfileFields = showMap || showTarget || commonBans.length > 0;
 
   return (
     <>
@@ -267,6 +272,54 @@ export default function PlayerProfile({
                   </tbody>
                 </table>
               </div>
+
+              {/* Custom Fields */}
+              {showProfileFields && (
+                <div className="grid grid-flow-col auto-cols-fr gap-2 px-4 pb-4">
+                  {showMap && favoriteMap && (
+                    <div className="relative rounded-lg overflow-hidden border border-surface-border bg-surface-raised/40 min-w-0">
+                      {favoriteMap.image && (
+                        <>
+                          <img src={favoriteMap.image} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none select-none" />
+                          <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top right, var(--color-surface) 15%, transparent 100%)' }} />
+                        </>
+                      )}
+                      <div className="relative flex flex-col justify-end h-full px-3 py-2.5">
+                        <span className="text-char-subtle uppercase tracking-wide text-xs font-medium">Favorite Map</span>
+                        <span className="text-base font-semibold text-char truncate">{favoriteMap.mapName}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {(showTarget || commonBans.length > 0) && (
+                    <div className="flex flex-col gap-1 rounded-lg border border-surface-border bg-surface-raised/40 px-2.5 py-2 min-w-0">
+                      {showTarget && (
+                        <div className="flex flex-col gap-1">
+                          <span className="text-char-subtle uppercase tracking-wide text-[10px] font-medium">Favorite Position</span>
+                          <span className={clsx('inline-flex items-center gap-1 text-xs font-medium truncate', favoritePsClass ?? 'text-char-secondary')}>
+                            <TargetIcon size={12} weight="duotone" className="shrink-0" />
+                            {favoritePsLabel}
+                          </span>
+                        </div>
+                      )}
+
+                      {commonBans.length > 0 && (
+                        <div className="flex flex-col gap-1 mt-2">
+                          <span className="text-char-subtle uppercase tracking-wide text-[10px] font-medium">Doesn't like playing against</span>
+                          <span className="flex items-center gap-1">
+                            {commonBans.map(id => (
+                              <span key={id} className="w-12 aspect-square rounded-sm overflow-hidden shrink-0">
+                                <img src={`/characters/portrait/${id}.webp`} alt={getCharacterFromId(id)?.name ?? id} className="w-full h-full object-cover" />
+                              </span>
+                            ))}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
             </div>
           </motion.div>
         )}
