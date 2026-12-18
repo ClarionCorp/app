@@ -66,12 +66,23 @@ export async function fetchOnlineCount(username: string | null, region: OdyRegio
 export async function fetchOnlineGraphs(): Promise<OnlineHistoryV3> {
   console.debug(`Fetching online player history...`);
   const auth = await getAuthTokens();
-  const res = await fetch(`${AiMiAPI}/v3/online/history`, {
-    method: 'GET',
-    headers: { 'Content-Type': 'application/json', 'x-user-agent': 'aimi-app', 'x-pat': auth?.pat ?? 'none', 'x-playerid': auth?.playerId ?? 'none' }, // not as important, since public GET
-  });
-  if (!res.ok) { console.warn(`Failed to fetch online history! (${res.status})`) };
-  return await res.json() as OnlineHistoryV3;
+
+  const [historyRes, current] = await Promise.all([
+    fetch(`${AiMiAPI}/v3/online/history`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json', 'x-user-agent': 'aimi-app', 'x-pat': auth?.pat ?? 'none', 'x-playerid': auth?.playerId ?? 'none' },
+    }),
+    fetch(`${AiMiAPI}/v3/online`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json', 'x-user-agent': 'aimi-app' },
+    })
+      .then(r => r.ok ? r.json() as Promise<GETOnlinePlayersV3> : null)
+      .catch(() => null),
+  ]);
+
+  if (!historyRes.ok) { console.warn(`Failed to fetch online history! (${historyRes.status})`) };
+  const history = await historyRes.json() as OnlineHistoryV3;
+  return { ...history, current: current?.regions ?? null };
 }
 
 export async function requestPAT(): Promise<boolean> {

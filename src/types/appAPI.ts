@@ -32,6 +32,7 @@ export type HistoryPoint = Omit<OnlineObjectV3, 'queues'> & { at: Date };
 
 export type OnlineHistoryV3 = {
   regions: Record<AppAPIRegion, HistoryPoint[]>,
+  current?: Record<AppAPIRegion, OnlineObjectV3> | null,
 };
 
 

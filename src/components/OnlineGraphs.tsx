@@ -7,7 +7,7 @@ import { XIcon } from '@phosphor-icons/react';
 import { fetchOnlineGraphs } from '../core/utilities/appAPI';
 import { AppAPIRegion, getRegionObjectFromAPIRegion } from '../core/objects/regions';
 import { getOnlineStatusLevel, ONLINE_STATUS_CLASSES, ONLINE_STATUS_HEX } from '../core/objects/onlineStatus';
-import { HistoryPoint, OnlineHistoryV3 } from '../types/appAPI';
+import { HistoryPoint, OnlineHistoryV3, OnlineObjectV3 } from '../types/appAPI';
 
 Chart.register(LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Filler);
 
@@ -27,35 +27,37 @@ function formatTime(when: Date | string): string {
 interface RegionGraphProps {
   region: AppAPIRegion;
   points: HistoryPoint[];
+  current?: OnlineObjectV3;
 }
 
 function sortByTime(points: HistoryPoint[]): HistoryPoint[] {
   return [...points].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 }
 
-function RegionGraph({ region, points }: RegionGraphProps) {
+function RegionGraph({ region, points, current }: RegionGraphProps) {
   const label = getRegionObjectFromAPIRegion(region).name;
   const sorted = sortByTime(points);
   const latest = sorted[sorted.length - 1];
-  const level = getOnlineStatusLevel(region, latest?.total ?? 0);
+  const nowTotal = current?.total ?? latest?.total ?? 0;
+  const level = getOnlineStatusLevel(region, nowTotal);
   const lineColor = ONLINE_STATUS_HEX[level];
 
-  // Carry the last known value forward to a synthetic "Now" point, so the line always reaches the right edge.
+  // "Now" actually means now now lol
   const labels = [...sorted.map(p => formatTime(p.at)), 'Now'];
-  const values = [...sorted.map(p => p.total), latest?.total ?? 0];
+  const values = [...sorted.map(p => p.total), nowTotal];
 
   return (
     <div className="bg-surface-subtle border border-background-border rounded-xl p-4 w-full">
       <div className="flex items-center justify-between mb-3">
         <p className="text-xs uppercase font-semibold tracking-widest text-char-subtle">{label}</p>
-        {latest && (
+        {(current || latest) && (
           <p className="text-xs text-char-subtle">
-            <span className={`font-medium ${ONLINE_STATUS_CLASSES[level]}`}>{latest.total}</span> online
+            <span className={`font-medium ${ONLINE_STATUS_CLASSES[level]}`}>{nowTotal}</span> online
           </p>
         )}
       </div>
 
-      {sorted.length < 2 ? (
+      {sorted.length < 1 ? (
         <div className="flex items-center justify-center rounded-lg text-zinc-600 text-sm min-h-32">
           Not enough data yet.
         </div>
@@ -182,7 +184,7 @@ export default function OnlineGraphs({ open, onClose }: OnlineGraphsProps) {
   }, [open]);
 
   const globalSorted = sortByTime(data?.regions.Global ?? []);
-  const globalLatest = globalSorted[globalSorted.length - 1];
+  const globalNow = data?.current?.Global ?? globalSorted[globalSorted.length - 1];
 
   return createPortal(
     <AnimatePresence>
@@ -229,16 +231,16 @@ export default function OnlineGraphs({ open, onClose }: OnlineGraphsProps) {
               <div className="flex items-center justify-center min-h-32 text-sm text-char-subtle">Failed to load online history.</div>
             ) : (
               <>
-                {globalLatest && (
+                {globalNow && (
                   <div className="flex items-center justify-center gap-10 py-2">
-                    <CounterStat value={globalLatest.in_game} label="In Game" />
-                    <CounterStat value={globalLatest.idling} label="Idling" />
-                    <CounterStat value={globalLatest.seen} label="Seen" />
+                    <CounterStat value={globalNow.in_game} label="In Game" />
+                    <CounterStat value={globalNow.idling} label="Idling" />
+                    <CounterStat value={globalNow.seen} label="Seen" />
                   </div>
                 )}
                 <div className="flex flex-col gap-4">
                   {REGION_ORDER.map(region => (
-                    <RegionGraph key={region} region={region} points={data?.regions[region] ?? []} />
+                    <RegionGraph key={region} region={region} points={data?.regions[region] ?? []} current={data?.current?.[region]} />
                   ))}
                 </div>
               </>
