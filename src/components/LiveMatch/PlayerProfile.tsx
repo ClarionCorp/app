@@ -2,27 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
 import {
-  ChartBarIcon,
+  HeartIcon,
   LockSimpleIcon,
-  ShieldIcon,
   SmileySadIcon,
-  SwordIcon,
 } from '@phosphor-icons/react';
 import { MatchPlayersTable } from '../../types/database';
-import { PlaystyleType, SmurfConfidence } from '../../types/clarion';
+import { SmurfConfidence } from '../../types/clarion';
 import { getRankFromLP } from '../../core/objects/ranks';
 import { getCharacterFromId } from '../../core/objects/characters';
-import { ProminentChar } from '../../core/utilities/players';
+import { convertPlaystyleToLabel, getPlaystyleClass, ProminentChar } from '../../core/utilities/players';
 import { getClampedPopoverPosition } from '../../core/utilities/popover';
 import RankIcon from '../Rank';
-
-const PLAYSTYLE_CLASSES: Record<Exclude<PlaystyleType, 'Generic Forward' | 'Generic Goalie'>, string> = {
-  'Brawler': 'text-match-brawler',
-  'Midfielder': 'text-match-midfielder',
-  'Hard Forward': 'text-match-hardfwd',
-  'Offensive Goalie': 'text-match-offgoalie',
-  'Defensive Goalie': 'text-match-defgoalie',
-};
 
 const smurfLabels: Record<SmurfConfidence, string> = {
   none: 'No',
@@ -119,14 +109,17 @@ export default function PlayerProfile({
   const peakRankInfo = player.peakRating?.peakRating ? getRankFromLP(player.peakRating.peakRating) : null;
   const roleKey = (player.role?.toLowerCase() ?? null) as 'forward' | 'goalie' | null;
   const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
-  const playstyleClass = playstyleType && playstyleType in PLAYSTYLE_CLASSES
-    ? PLAYSTYLE_CLASSES[playstyleType as keyof typeof PLAYSTYLE_CLASSES]
-    : null;
+  const playstyleClass = getPlaystyleClass(playstyleType);
 
   const queueRows: { label: string; queue: 'Normal' | 'Ranked'; games: number | null | undefined; winrate: number | null | undefined }[] = [
     { label: 'Normal', queue: 'Normal', games: player.normGames, winrate: player.normWR },
     { label: 'Ranked', queue: 'Ranked', games: player.rankedGames, winrate: player.rankedWR },
   ];
+
+  // Profile Stuff
+  const favoritePlaystyle = player.profile?.favoritePlaystyle; // PlaystyleEnum | null | undefined
+  const favoritePsLabel = favoritePlaystyle ? convertPlaystyleToLabel(favoritePlaystyle) : null;
+  const favoritePsClass = getPlaystyleClass(favoritePsLabel);
 
   return (
     <>
@@ -217,24 +210,13 @@ export default function PlayerProfile({
                     </span>
                   )}
 
-                  {player.accLevel != null && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-char-secondary">
-                      <ChartBarIcon size={12} weight="duotone" />
-                      Lv. {player.accLevel}
+                  {player.profile?.donator && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-char-accent">
+                      <HeartIcon size={12} weight="duotone" />
+                      Donator
                     </span>
-                  )}
-
-                  {playstyleType && (
-                    <span className={clsx(
-                      'inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5',
-                      playstyleClass ?? 'text-char-secondary'
-                    )}>
-                      {player.role === 'Forward'
-                        ? <SwordIcon size={12} weight="duotone" />
-                        : <ShieldIcon size={12} weight="duotone" />}
-                      {playstyleType.replace('Generic ', '')}
-                    </span>
-                  )}
+                    )
+                  }
 
                   <span className={clsx(
                     'inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5',

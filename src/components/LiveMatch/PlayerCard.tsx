@@ -7,21 +7,14 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { CurrentMatchTable, MatchPlayersTable } from '../../types/database';
 import { TRAININGS } from '../../core/objects/trainings';
 import { getPlayerChar } from '../../core/database/queries';
-import { PlaystyleType } from '../../types/clarion';
 import clsx from 'clsx';
 import BasicPopover from '../UI/BasicPopover';
 import { getQueueObjectFromID } from '../../core/objects/queues';
 import { getQueueGroup } from './PairedPlayers';
 import PlayerProfile from './PlayerProfile';
 import { useDialogue } from '../UI/DialogueToast';
+import { getPlaystyleClass } from '../../core/utilities/players';
 
-const PLAYSTYLE_CLASSES: Record<Exclude<PlaystyleType, 'Generic Forward' | 'Generic Goalie'>, string> = {
-  'Brawler': 'text-match-brawler',
-  'Midfielder': 'text-match-midfielder',
-  'Hard Forward': 'text-match-hardfwd',
-  'Offensive Goalie': 'text-match-offgoalie',
-  'Defensive Goalie': 'text-match-defgoalie',
-};
 
 function getRankBadgeText(rankInfo: RankObject, rating: number | null | undefined) {
   if (rankInfo.tier === 'Unranked' || !rating) return 'Unranked';
@@ -71,9 +64,7 @@ export function PlayerCard(
   const favChar = getPlayerChar(player.favChar, player.role, charQueue);
   const roleKey = (player.role?.toLowerCase() ?? null) as 'forward' | 'goalie' | null;
   const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
-  const playstyleClass = playstyleType && playstyleType in PLAYSTYLE_CLASSES
-    ? PLAYSTYLE_CLASSES[playstyleType as keyof typeof PLAYSTYLE_CLASSES]
-    : null;
+  const playstyleClass = getPlaystyleClass(playstyleType);
   const peakRank = getRankFromLP(player.peakRating?.peakRating);
 
   let hideUsername = true;

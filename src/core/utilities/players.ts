@@ -5,11 +5,12 @@ import { fetch } from "@tauri-apps/plugin-http";
 import { getAppSettings } from "../database/queries";
 import { ClarionAPI } from "../constants";
 import { fetchOdyPlayerStats, fetchRankQuery } from "./odyssey";
-import { Player, PlayerSeason, Playstyle, SmurfConfidence } from "../../types/clarion";
+import { Player, PlayerSeason, Playstyle, PlaystyleType, SmurfConfidence } from "../../types/clarion";
 import { PairedPlayersV1 } from "../../types/appAPI";
 import { RankedQuery } from "../../types/odyssey";
 import { Nameplate } from "../../types/database";
 import { fetchAppAPI } from "./appAPI";
+import { PlaystyleEnum } from "../overlay";
 
 // An obj containing what we need in order to fill the database
 type ReqPlayerStats = {
@@ -298,3 +299,30 @@ export async function getInferredQueueMates(username: string): Promise<PairedPla
     return null;
   }
 }
+
+// Playstyle Badges
+
+const PLAYSTYLE_CLASSES: Record<Exclude<PlaystyleType, 'Generic Forward' | 'Generic Goalie'>, string> = {
+  'Brawler': 'text-match-brawler',
+  'Midfielder': 'text-match-midfielder',
+  'Hard Forward': 'text-match-hardfwd',
+  'Offensive Goalie': 'text-match-offgoalie',
+  'Defensive Goalie': 'text-match-defgoalie',
+};
+
+export function getPlaystyleClass(playstyle: string | null | undefined): string | null {
+  if (!playstyle || !(playstyle in PLAYSTYLE_CLASSES)) return null;
+  return PLAYSTYLE_CLASSES[playstyle as keyof typeof PLAYSTYLE_CLASSES];
+}
+
+const PLAYSTYLE_LABELS = {
+  BRAWLER: 'Brawler',
+  MIDFIELDER: 'Midfielder',
+  HARD_FORWARD: 'Hard Forward',
+  OFFENSIVE_GOALIE: 'Offensive Goalie',
+  DEFENSIVE_GOALIE: 'Defensive Goalie',
+  GENERIC_FORWARD: 'Forward',
+  GENERIC_GOALIE: 'Goalie'
+} as const satisfies Record<PlaystyleEnum, string>;
+
+export const convertPlaystyleToLabel = (key: PlaystyleEnum) => PLAYSTYLE_LABELS[key] ?? key;
