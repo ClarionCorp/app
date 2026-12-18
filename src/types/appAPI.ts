@@ -103,3 +103,30 @@ export const PreferredDataSources = ['ClarionCorp', 'Cached', 'Odyssey'];
 
 export type ReleaseChannel = 'Stable' | 'Beta';
 export const ReleaseChannel = ['Stable', 'Beta'];
+
+
+// /v1/legal/...
+export type InlineText = string
+export type PolicySource = "remote" | "bundled"
+
+export type PolicyBlock =
+  | { type: "paragraph"; text: InlineText }
+  | { type: "list"; ordered?: boolean; items: InlineText[] }
+  | { type: "table"; columns: string[]; rows: InlineText[][] }
+  | { type: "callout"; tone: "info" | "warning"; text: InlineText }
+
+export interface PolicySection {
+  id: string
+  title: string
+  blocks: PolicyBlock[]
+}
+
+export interface PolicyDocument {
+  id: "privacy" | "terms"
+  version: number
+  effectiveDate: string
+  requiresReaccept: boolean
+  changeSummary?: string
+  contact: { email: string; discord: string }
+  sections: PolicySection[]
+}

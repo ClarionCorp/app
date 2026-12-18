@@ -3,21 +3,20 @@ import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { AppContextType } from "../App";
 import { getAppSettings, upsertAppSettings } from "../core/database/queries";
-import { AiMiAPI } from "../core/constants";
+import { PolicyDocument } from "../types/appAPI";
+import { bundledPrivacy } from "../core/objects/legal";
+import { loadPolicy } from "../core/utilities/legal";
+import { PolicyView } from "../components/PrivacyPolicy";
 
 type SetupPageId = "welcome" | "mods" | "pat" | "privacy" | "settings";
-
-type PrivacyPolicy = {
-  lastUpdated: Date;
-  privacyPolicy: string;
-};
 
 export default function SetupPage() {
   const { navigate } = useOutletContext<AppContextType>();
 
   const [showSetup, setShowSetup] = useState(false);
   const [page, setPage] = useState<SetupPageId>("welcome");
-  const [privacy, setPrivacy] = useState<PrivacyPolicy | null>(null);
+
+  const [policy, setPolicy] = useState<PolicyDocument>(bundledPrivacy);
   const [privacyError, setPrivacyError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,25 +39,19 @@ export default function SetupPage() {
 
   // Fetch the privacy policy once the user reaches that page
   useEffect(() => {
-    if (page !== "privacy" || privacy) return;
+    if (page !== "privacy") return;
     let cancelled = false;
 
     async function fetchPrivacy() {
-      try {
-        setPrivacyError(null);
-        const res = await fetch(`${AiMiAPI}/v1/legal/privacy`, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' }
-        });
-        if (!res.ok) throw new Error(`Request failed (${res.status})`);
-
-        const data = await res.json();
+      setPrivacyError(null);
+      loadPolicy().then((result) => {
         if (cancelled) return;
-        setPrivacy({ lastUpdated: new Date(data.lastUpdated), privacyPolicy: data.privacyPolicy });
-      } catch (e) {
+        setPolicy(result.policy);
+        console.debug(`Fetched Privacy Policy from AppAPI! (${result.policy.effectiveDate} Ver.${result.policy.version})`);
+      }).catch((e) => {
         console.error('Failed to fetch privacy policy!', e);
         if (!cancelled) setPrivacyError(e instanceof Error ? e.message : String(e));
-      }
+      })
     }
 
     fetchPrivacy();
@@ -86,7 +79,7 @@ export default function SetupPage() {
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.95, y: 8 }}
             >
-            <div className="flex flex-col gap-4 bg-surface p-6 rounded-xl w-120 shadow-xl">
+            <div className="flex flex-col gap-4 bg-surface p-6 rounded-xl w-1/2 shadow-xl">
               <AnimatePresence mode="wait">
                 {/* Page 1: Welcome */}
                 {page === "welcome" && (
@@ -219,19 +212,19 @@ export default function SetupPage() {
                     <div className="flex flex-col gap-2">
                       <div className="flex items-baseline justify-between">
                         <p className="text-lg font-semibold text-char">Privacy Policy</p>
-                        {privacy && (
+                        {policy && (
                           <span className="text-xs text-char-subtle">
-                            Last updated {privacy.lastUpdated.toLocaleDateString()}
+                            Last updated {policy.effectiveDate}
                           </span>
                         )}
                       </div>
 
                       {privacyError ? (
                         <p className="text-xs text-error">Couldn't load the privacy policy: {privacyError}</p>
-                      ) : privacy ? (
-                        <code className="block h-48 overflow-y-auto whitespace-pre-wrap bg-surface-overlay rounded-lg p-3 text-xs text-char-secondary font-mono">
-                          {privacy.privacyPolicy}
-                        </code>
+                      ) : policy ? (
+                        <div className="block h-full max-h-[50vh] overflow-y-auto whitespace-pre-wrap bg-surface-overlay rounded-lg p-3 text-xs text-char-secondary font-mono">
+                          <PolicyView policy={policy} />
+                        </div>
                       ) : (
                         <div className="flex items-center justify-center h-48 bg-surface-overlay rounded-lg">
                           <div className="w-6 h-6 rounded-full border-2 border-surface border-t-primary animate-spin" />
@@ -247,7 +240,7 @@ export default function SetupPage() {
                       </button>
                       <button
                         onClick={() => setPage("settings")}
-                        disabled={!privacy}
+                        disabled={!policy}
                         className="flex-1 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Accept
