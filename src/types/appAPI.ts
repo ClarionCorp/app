@@ -1,6 +1,7 @@
 // This refers to the Ai.Mi App API at https://api.aimis.app.
 
 import { AppAPIRegion } from "../core/objects/regions"
+import { Map } from "./clarion";
 import { GithubRelease } from "./github"
 
 // POST /v3/online
@@ -90,6 +91,20 @@ export type PairedPlayersV1 = {
   updatedAt: Date,
   createdAt: Date
 }
+
+// /v1/maps
+export type DetailedMap = Map & {
+  topBans: {
+    characterId: string,
+    count: number
+  }[],
+}
+
+export type CombinedMaps = {
+  active: DetailedMap[],
+  all: Map[]
+}
+
 
 // /v1/updates
 export type VersionCheck = {

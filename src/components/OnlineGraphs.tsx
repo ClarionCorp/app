@@ -56,7 +56,7 @@ function RegionGraph({ region, points }: RegionGraphProps) {
       </div>
 
       {sorted.length < 2 ? (
-        <div className="flex items-center justify-center rounded-lg border border-dashed border-background-border text-zinc-600 text-sm min-h-32">
+        <div className="flex items-center justify-center rounded-lg text-zinc-600 text-sm min-h-32">
           Not enough data yet.
         </div>
       ) : (
