@@ -63,7 +63,7 @@ export default function TopBar({ border = false }: TopBarProps) {
       const user = await getUser();
       const username = user?.username;
 
-      const jason = await fetchOnlineCount(username ?? null, user?.matchmakingRegion ?? null, version, match.queue, match.queueState ?? 'Idle', user?.rating);
+      const jason = await fetchOnlineCount(username ?? null, user?.matchmakingRegion ?? null, version, match.queue, match.queueState ?? 'Idle', user?.rating, user?.playerId);
       if (!jason) return;
       await updateOnlineCache(jason);
       console.debug(`Updated online cache!`);

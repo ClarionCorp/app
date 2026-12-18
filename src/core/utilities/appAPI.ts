@@ -32,11 +32,11 @@ export async function checkForUpdates(): Promise<VersionCheck> {
 }
 
 // Fetches total online for your region + updates AppAPI with our queueState & ID.
-export async function fetchOnlineCount(username: string | null, region: OdyRegion | null, version: string, queueId: string | null, queueState: string, rating?: number | null): Promise<OnlineObjectV3 | null> {
+export async function fetchOnlineCount(username: string | null, region: OdyRegion | null, version: string, queueId: string | null, queueState: string, rating?: number | null, playerId?: string,): Promise<OnlineObjectV3 | null> {
   console.debug(`Fetching online player count...`);
   const validPAT = sessionStorage.getItem('isPATValid');
 
-  if (!username || !region || validPAT == 'false') {
+  if (!username || !region || validPAT == 'false' || !playerId) {
     const res = await fetch(`${AiMiAPI}/v3/online`, {
       method: 'GET',
       headers: { 'Content-Type': 'application/json', 'x-user-agent': 'aimi-app' },
@@ -50,7 +50,7 @@ export async function fetchOnlineCount(username: string | null, region: OdyRegio
   }
   
   else {
-    const response = await fetchAppAPI('/v3/online', 'POST', JSON.stringify({ username, region, version, queueId, queueState, ...(rating != null && { rating }) }));
+    const response = await fetchAppAPI('/v3/online', 'POST', JSON.stringify({ username, region, version, queueId, queueState, ...(rating != null && { rating }), playerId }));
     if (!response || !response.ok) { console.warn(`Failed to send online status!`, JSON.stringify({ username, region, version, rating, queueId, queueState }, null, 0)); return null; };
 
     const data = await response.json() as GETOnlinePlayersV3;
