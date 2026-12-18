@@ -55,6 +55,15 @@ function TimelineChart({ players, colors, timeline, myTeam, hiddenPlayers }: Tim
   const maxGoals = Math.max(...players.map(p => (p.xpGoals ?? []).length), 0)
   const totalPoints = maxGoals + 1 // +1 for Start
 
+  // Place each point at seconds since game start so gaps reflect real time.
+  // Fall back to even spacing if any goal is missing a timestamp.
+  const timed = !!gameStart && goalEvents.length >= maxGoals
+  const xs = Array.from({ length: totalPoints }, (_, i) => {
+    if (i === 0 || !timed) return i
+    return (new Date(goalEvents[i - 1].when).getTime() - new Date(gameStart!.when).getTime()) / 1000
+  })
+  const pointAt = new Map(xs.map((x, i) => [x, i]))
+
   const labels = Array.from({ length: totalPoints }, (_, i) => {
     if (i === 0) return 'Start'
     const goalIdx = i - 1
@@ -72,15 +81,32 @@ function TimelineChart({ players, colors, timeline, myTeam, hiddenPlayers }: Tim
     return event.team === myTeam ? '#60a5fa' : '#f87171'
   })
 
+  // Pick which tick labels to show so none overlap. Start and set-winning goals are placed first,
+  // then the remaining goals left to right wherever they still fit.
+  const isKeyPoint = (i: number) => i === 0 || setWinnerGoals.has(i - 1)
+  const visibleLabels = (scale: { getPixelForValue(value: number): number }) => {
+    const order = xs.map((_, i) => i).sort((a, b) => Number(isKeyPoint(b)) - Number(isKeyPoint(a)))
+    const taken: { left: number; right: number }[] = []
+    const visible = new Set<number>()
+    for (const i of order) {
+      const center = scale.getPixelForValue(xs[i])
+      const half = labels[i].length * 3 + 4 // ~6px per char at 10px font, plus padding
+      const span = { left: center - half, right: center + half }
+      if (taken.some(t => span.left < t.right && span.right > t.left)) continue
+      taken.push(span)
+      visible.add(i)
+    }
+    return visible
+  }
+
   return (
     <Line
       data={{
-        labels,
         datasets: players.filter(p => !hiddenPlayers.has(p.name)).map(p => {
           const color = colors[players.indexOf(p)]
           return {
             label: p.name,
-            data: [600, ...(p.xpGoals ?? [])],
+            data: [600, ...(p.xpGoals ?? [])].map((y, i) => ({ x: xs[i], y })),
             borderColor: color,
             backgroundColor: color + '22',
             borderWidth: 2,
@@ -98,21 +124,38 @@ function TimelineChart({ players, colors, timeline, myTeam, hiddenPlayers }: Tim
             mode: 'index',
             intersect: false,
             callbacks: {
+              title: items => labels[items[0]?.dataIndex] ?? '',
               label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y?.toLocaleString() ?? '—'} XP`,
             },
           },
         },
         scales: {
           x: {
+            type: 'linear',
+            min: 0,
+            max: xs[xs.length - 1],
+            // Only put ticks at Start and each goal, not at round-number intervals
+            afterBuildTicks: scale => {
+              scale.ticks = xs.map(value => ({ value }))
+            },
             grid: {
-              color: (ctx: { index: number }) => {
-                const i = ctx.index
+              color: ctx => {
+                const i = pointAt.get(ctx.tick?.value) ?? -1
                 const c = tickColors[i]
                 if (!c || c === 'rgba(255,255,255,0.4)') return 'rgba(255,255,255,0.05)'
                 return c + (setWinnerGoals.has(i - 1) ? '66' : '33')
               },
             },
-            ticks: { color: tickColors, font: { size: 10 } },
+            ticks: {
+              autoSkip: false,
+              maxRotation: 0,
+              callback: function (value) {
+                const i = pointAt.get(Number(value)) ?? -1
+                return visibleLabels(this).has(i) ? labels[i] : ''
+              },
+              color: ctx => tickColors[pointAt.get(ctx.tick?.value) ?? -1] ?? 'rgba(255,255,255,0.4)',
+              font: { size: 10 },
+            },
           },
           y: {
             title: { display: true, text: 'XP', color: 'rgba(255,255,255,0.4)', font: { size: 10 } },
@@ -157,7 +200,7 @@ export function TimelineModal({ open, onClose, players, timeline, myTeam, myPlay
         >
           <div className="absolute inset-0 bg-overlay/80" onClick={onClose} />
           <motion.div
-            className="relative z-10 w-3xl max-w-[95vw] rounded-xl bg-surface border border-background-border shadow-xl p-5 flex flex-col gap-4"
+            className="relative z-10 w-full max-w-[90vw] rounded-xl bg-surface border border-background-border shadow-xl p-5 flex flex-col gap-4"
             initial={{ opacity: 0, scale: 0.95, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
