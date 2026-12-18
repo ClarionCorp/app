@@ -17,7 +17,6 @@ import { MatchJSON, MetaJSON, PlayersJSON, PostGameJSON } from './types/ue4ss';
 import { checkLocalPlayer, saveMatchToHistory, updateCustomLobby, updateGameState, updatePlayers, updateScore } from './core/utilities/events';
 import { sessionHeartbeat } from './core/utilities/sessions';
 import { fetchOnlineCount } from './core/utilities/appAPI';
-import { ThemePicker } from './components/UI/Theme/ThemePicker';
 import { refreshCurrentUser } from './core/utilities/odyssey';
 
 export interface AppContextType {
@@ -33,7 +32,6 @@ export interface AppContextType {
 function App() {
   const [odyAuth, setOdyAuth] = useState<OdyAuth>();
   const [connectedToOdy, setConnectedStatus] = useState<boolean>(false);
-  const [themePickerOpen, setThemePickerOpen] = useState(false);
   const navigate = useNavigate();
 
   const location = useLocation();
@@ -44,21 +42,6 @@ function App() {
   useEffect(() => {
     if (!showSidebar) setSidebarHovered(false);
   }, [showSidebar]);
-
-  // Debug Page
-  useEffect(() => {
-    const onKey = async (e: KeyboardEvent) => {
-      if (e.key === 'F8') {
-        const setting = await getAppSettings();
-        await playAudio(selectRandomQueuePop(setting.queuePopType as QueuePopType), setting.queuePopVol)
-      };
-      if (e.key === 'F9') navigate('/debug');
-      if (e.key === 'F4') setThemePickerOpen(true);
-      if (e.key === 'F1') navigate('/init'); // remove later lol
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
 
   // Auto-close when game exits (if enabled in settings)
   useEffect(() => {
@@ -186,7 +169,6 @@ function App() {
       </div>
  
       <GlobalButtons />
-      <ThemePicker open={themePickerOpen} onClose={() => setThemePickerOpen(false)} />
     </div>
   );
 }
