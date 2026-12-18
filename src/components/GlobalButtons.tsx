@@ -23,7 +23,7 @@ export function GlobalButtons() {
       if (e.key === 'F4') navigate('/init');
       if (e.key === 'F8') {
         const setting = await getAppSettings();
-        await playAudio(selectRandomQueuePop(setting.queuePopType as QueuePopType), setting.queuePopVol)
+        await playAudio(await selectRandomQueuePop(setting.queuePopType as QueuePopType), setting.queuePopVol)
       };
       if (e.key === 'F9') navigate('/debug');
     };

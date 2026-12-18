@@ -109,7 +109,7 @@ function App() {
       if ((previous?.queueState == 'Queued' || previous?.queueState == 'Idle') && (data.queue.state == 'FoundMatch' || data.queue.state == 'StartingGame')) {
         const settings = await getAppSettings();
         if (settings.notifyQueuePop) {
-          await playAudio(selectRandomQueuePop(settings.queuePopType as QueuePopType), settings.queuePopVol);
+          await playAudio(await selectRandomQueuePop(settings.queuePopType as QueuePopType), settings.queuePopVol);
         }
       }
 

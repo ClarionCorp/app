@@ -1,7 +1,7 @@
 import { PaletteIcon, SlidersHorizontalIcon, SparkleIcon, UserCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { PreferredDataSources, ReleaseChannel } from "./appAPI";
 
-export type QueuePopType = 'Ai.Mi' | 'Generic';
+export type QueuePopType = 'Ai.Mi' | 'Generic' | 'Custom';
 
 export type Settings = {
   gameDirectory: string | null;

@@ -3,8 +3,10 @@ import { Slider } from "../../UI/Slider";
 import { SettingGroup, SettingRow } from "../SettingRow";
 import { SettingSelect } from "../SettingSelect";
 import { QueuePopType, SettingsSectionProps } from "../../../types/settings";
+import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr";
+import { openCustomSoundsFolder } from "../../../core/utilities/audio";
 
-const queuePopTypes: QueuePopType[] = ['Ai.Mi', 'Generic'];
+const queuePopTypes: QueuePopType[] = ['Ai.Mi', 'Generic', 'Custom'];
 
 export function QualityOfLifeSettings({ settings, update }: SettingsSectionProps) {
   return (
@@ -53,6 +55,22 @@ export function QualityOfLifeSettings({ settings, update }: SettingsSectionProps
             onChange={v => update({ queuePopType: v })}
           />
         </SettingRow>
+
+        {settings.queuePopType === 'Custom' && (
+          <SettingRow
+            title="Custom Sounds"
+            subtitle="Drop .mp3, .wav, .ogg, .m4a or .flac files into this folder. A random one plays each queue pop."
+            disabled={!settings.notifyQueuePop}
+          >
+            <button
+              onClick={openCustomSoundsFolder}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-surface-border text-sm text-char hover:bg-surface-raised transition-colors duration-100 cursor-pointer"
+            >
+              <FolderOpenIcon size={16} weight="duotone" />
+              Open Folder
+            </button>
+          </SettingRow>
+        )}
 
         <SettingRow
           title="SFX Volume"
