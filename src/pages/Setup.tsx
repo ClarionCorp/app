@@ -260,7 +260,7 @@ export default function SetupPage() {
                     transition={{ duration: 0.15 }}
                   >
                     <img
-                      src="/aimi/Whisper_F6.webp"
+                      src="/aimi/Whisper_F1.webp"
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_95%,transparent)]"
                     />
                     <div className="flex flex-col gap-2">

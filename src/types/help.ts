@@ -1,5 +1,4 @@
-// For the help menu by pressing F4/F6 (i havent decided which yet lol)
-
+// For the help menu by pressing F1
 
 export type BugReport = {
   page: string,
