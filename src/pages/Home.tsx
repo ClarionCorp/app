@@ -9,7 +9,7 @@ import { useDialogue } from "../components/UI/DialogueToast";
 import { AboutModal } from "../components/Navigation/AboutModal";
 import { OverlayModal } from "../components/Navigation/OverlayModal";
 import { ReloadReason } from "../types/storage";
-import { getAiMiImgSrc } from "../core/utilities/system";
+import { getAiMiImgSrc, isAprilFools } from "../core/utilities/system";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -93,9 +93,16 @@ export default function HomePage() {
             }}
           />
           <div className="text-center py-32 translate-y-3 translate-x-7">
-            <h1 className="text-2xl font-extrabold tracking-tight text-char italic">
-              How can I <span className="text-char-accent">help</span>?
-            </h1>
+            {isAprilFools()
+            ? (
+              <h1 className="text-2xl font-extrabold tracking-tight text-char">
+                Welcome back.
+              </h1>
+            ) : (
+              <h1 className="text-2xl font-extrabold tracking-tight text-char italic">
+                How can I <span className="text-char-accent">help</span>?
+              </h1>
+            )}
           </div>
         </motion.div>
 
