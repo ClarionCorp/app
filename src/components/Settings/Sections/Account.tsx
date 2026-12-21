@@ -7,24 +7,21 @@ import { PlaystyleType } from "../../../types/clarion";
 import { useToast } from "../../UI/Toast";
 import { SettingGroup, SettingRow } from "../SettingRow";
 import { SettingSelect } from "../SettingSelect";
+import { PATCHPlayerProfile } from "../../../types/appAPI";
+import { getPlaystyleClass, getPlaystyleIcon } from "../../../core/utilities/players";
+import clsx from "clsx";
 
-type PlayerProfile = {
-  favoriteMapId: string | null;
-  favoritePlaystyle: PlaystyleEnum | null;
-  commonBansById: string[];
-};
+type ProfileUpdate = Partial<PATCHPlayerProfile>;
 
-type ProfileUpdate = Partial<PlayerProfile>;
-
-const EMPTY_PROFILE: PlayerProfile = { favoriteMapId: null, favoritePlaystyle: null, commonBansById: [] };
+const EMPTY_PROFILE: PATCHPlayerProfile = { favoriteMapId: null, favoritePlaystyle: [], commonBansById: [] };
 
 // In-memory cache so re-opening settings doesn't refetch. Lives until the app reloads.
-let cachedProfile: PlayerProfile | null = null;
+let cachedProfile: PATCHPlayerProfile | null = null;
 
-async function fetchProfile(): Promise<PlayerProfile> {
+async function fetchProfile(): Promise<PATCHPlayerProfile> {
   const res = await fetchAppAPI('/v1/profile/', 'GET');
   if (!res?.ok) return EMPTY_PROFILE; // 404 = no profile set yet
-  const data = await res.json() as Partial<PlayerProfile>;
+  const data = await res.json() as Partial<PATCHPlayerProfile>;
   return { ...EMPTY_PROFILE, ...data };
 }
 
@@ -38,14 +35,13 @@ const NONE = 'None';
 const MAX_BANS = 2;
 const MAP_OPTIONS = [NONE, ...MAPS.filter(m => m.category === 'Normal').map(m => m.mapId)];
 const MAP_LABELS = Object.fromEntries(MAPS.map(m => [m.mapId, m.mapName]));
-const PLAYSTYLE_OPTIONS = [NONE, ...Object.keys(playstyleToEnum).filter(p => !p.startsWith('Generic'))] as (PlaystyleType | typeof NONE)[];
-const ENUM_TO_PLAYSTYLE = Object.fromEntries(Object.entries(playstyleToEnum).map(([k, v]) => [v, k])) as Record<PlaystyleEnum, PlaystyleType>;
+const PLAYSTYLE_OPTIONS = Object.keys(playstyleToEnum).filter(p => !p.startsWith('Generic')) as PlaystyleType[];
 
 export function AccountSettings() {
   const { toast } = useToast();
   const [loaded, setLoaded] = useState(cachedProfile !== null);
   const [favoriteMap, setFavoriteMap] = useState<string>(cachedProfile?.favoriteMapId ?? NONE);
-  const [favoritePlaystyle, setFavoritePlaystyle] = useState<PlaystyleType | typeof NONE>(cachedProfile?.favoritePlaystyle ? ENUM_TO_PLAYSTYLE[cachedProfile.favoritePlaystyle] : NONE);
+  const [playstyles, setPlaystyles] = useState<PlaystyleEnum[]>(cachedProfile?.favoritePlaystyle ?? []);
   const [bans, setBans] = useState<string[]>(cachedProfile?.commonBansById ?? []);
 
   useEffect(() => {
@@ -55,7 +51,7 @@ export function AccountSettings() {
       cachedProfile = profile;
       if (cancelled) return;
       setFavoriteMap(profile.favoriteMapId ?? NONE);
-      setFavoritePlaystyle(profile.favoritePlaystyle ? ENUM_TO_PLAYSTYLE[profile.favoritePlaystyle] ?? NONE : NONE);
+      setPlaystyles(profile.favoritePlaystyle);
       setBans(profile.commonBansById);
       setLoaded(true);
     });
@@ -77,10 +73,11 @@ export function AccountSettings() {
     save({ favoriteMapId: mapId === NONE ? null : mapId }, () => setFavoriteMap(prev));
   }
 
-  function changePlaystyle(playstyle: PlaystyleType | typeof NONE) {
-    const prev = favoritePlaystyle;
-    setFavoritePlaystyle(playstyle);
-    save({ favoritePlaystyle: playstyle === NONE ? null : playstyleToEnum[playstyle] }, () => setFavoritePlaystyle(prev));
+  function togglePlaystyle(ps: PlaystyleEnum) {
+    const prev = playstyles;
+    const next = prev.includes(ps) ? prev.filter(p => p !== ps) : [...prev, ps];
+    setPlaystyles(next);
+    save({ favoritePlaystyle: next }, () => setPlaystyles(prev));
   }
 
   function toggleBan(characterId: string) {
@@ -103,11 +100,28 @@ export function AccountSettings() {
         </SettingRow>
 
         <SettingRow
-          title="Favorite Playstyle"
-          subtitle="The playstyle badge shown on your public profile."
+          title="Preferred Playstyles"
+          subtitle="The playstyle badges shown on your public profile."
+          vertical
           disabled={!loaded}
         >
-          <SettingSelect value={favoritePlaystyle} options={PLAYSTYLE_OPTIONS} onChange={changePlaystyle} />
+          <div className="flex flex-wrap gap-2">
+            {PLAYSTYLE_OPTIONS.map(label => {
+              const ps = playstyleToEnum[label];
+              const selected = playstyles.includes(ps);
+              const PsIcon = getPlaystyleIcon(label);
+              return (
+                <button
+                  key={ps}
+                  onClick={() => togglePlaystyle(ps)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 text-sm font-medium transition-all duration-100 cursor-pointer ${selected ? 'border-primary text-char' : 'border-surface-border text-char-secondary opacity-75 hover:opacity-100'}`}
+                >
+                  <PsIcon size={16} weight="duotone" className={clsx('shrink-0', getPlaystyleClass(label))} />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </SettingRow>
 
         <SettingRow

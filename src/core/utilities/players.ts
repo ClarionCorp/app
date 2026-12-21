@@ -11,6 +11,7 @@ import { RankedQuery } from "../../types/odyssey";
 import { Nameplate } from "../../types/database";
 import { fetchAppAPI } from "./appAPI";
 import { PlaystyleEnum } from "../overlay";
+import { ArrowsLeftRightIcon, BoxingGloveIcon, Icon, ShieldIcon, SwordIcon, TargetIcon, WallIcon } from "@phosphor-icons/react";
 
 // An obj containing what we need in order to fill the database
 type ReqPlayerStats = {
@@ -326,3 +327,16 @@ const PLAYSTYLE_LABELS = {
 } as const satisfies Record<PlaystyleEnum, string>;
 
 export const convertPlaystyleToLabel = (key: PlaystyleEnum) => PLAYSTYLE_LABELS[key] ?? key;
+
+const PLAYSTYLE_ICONS: Record<Exclude<PlaystyleType, 'Generic Forward' | 'Generic Goalie'>, Icon> = {
+  'Brawler': BoxingGloveIcon,
+  'Midfielder': ArrowsLeftRightIcon,
+  'Hard Forward': SwordIcon,
+  'Offensive Goalie': ShieldIcon,
+  'Defensive Goalie': WallIcon,
+};
+
+export function getPlaystyleIcon(playstyle: string | null | undefined): Icon {
+  if (!playstyle || !(playstyle in PLAYSTYLE_ICONS)) return TargetIcon;
+  return PLAYSTYLE_ICONS[playstyle as keyof typeof PLAYSTYLE_ICONS];
+}

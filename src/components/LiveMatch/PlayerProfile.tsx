@@ -5,14 +5,13 @@ import {
   HeartIcon,
   LockSimpleIcon,
   SmileySadIcon,
-  TargetIcon,
 } from '@phosphor-icons/react';
 import { MatchPlayersTable } from '../../types/database';
 import { SmurfConfidence } from '../../types/clarion';
 import { getRankFromLP } from '../../core/objects/ranks';
 import { getCharacterFromId } from '../../core/objects/characters';
 import { getMapObjectFromID } from '../../core/objects/maps';
-import { convertPlaystyleToLabel, getPlaystyleClass, ProminentChar } from '../../core/utilities/players';
+import { convertPlaystyleToLabel, getPlaystyleClass, getPlaystyleIcon, ProminentChar } from '../../core/utilities/players';
 import { getClampedPopoverPosition } from '../../core/utilities/popover';
 import RankIcon from '../Rank';
 
@@ -117,12 +116,16 @@ export default function PlayerProfile({
   ];
 
   // Profile Stuff
-  const favoritePlaystyle = player.profile?.favoritePlaystyle; // PlaystyleEnum | null | undefined
-  const favoritePsLabel = favoritePlaystyle ? convertPlaystyleToLabel(favoritePlaystyle) : null;
-  const favoritePsClass = getPlaystyleClass(favoritePsLabel);
+  const isGoalie = player.role === 'Goalie';
+  const favoritePlaystyles = (player.profile?.favoritePlaystyle ?? [])
+    .filter(ps => ps.endsWith('_GOALIE') === isGoalie)
+    .map(ps => {
+      const label = convertPlaystyleToLabel(ps);
+      return { label, className: getPlaystyleClass(label), Icon: getPlaystyleIcon(label) };
+    });
   const favoriteMap = player.profile?.favoriteMapId ? getMapObjectFromID(player.profile.favoriteMapId) : null;
   const showMap = !!favoriteMap?.mapId; // getMapObjectFromID returns an empty 'Unknown' map for unrecognised ids
-  const showTarget = !obfuscate && !!favoritePsLabel;
+  const showTarget = !obfuscate && favoritePlaystyles.length > 0;
   const commonBans = !isEnemy ? (player.profile?.commonBansById ?? []) : []; // bans are teammate-only
   const showProfileFields = showMap || showTarget || commonBans.length > 0;
 
@@ -293,13 +296,15 @@ export default function PlayerProfile({
 
                   {(showTarget || commonBans.length > 0) && (
                     <div className="flex flex-col gap-1 rounded-lg border border-surface-border bg-surface-raised/40 px-2.5 py-2 min-w-0">
-                      {showTarget && (
+                      {showTarget && favoritePlaystyles?.length > 0 && (
                         <div className="flex flex-col gap-1">
-                          <span className="text-char-subtle uppercase tracking-wide text-[10px] font-medium">Favorite Position</span>
-                          <span className={clsx('inline-flex items-center gap-1 text-xs font-medium truncate', favoritePsClass ?? 'text-char-secondary')}>
-                            <TargetIcon size={12} weight="duotone" className="shrink-0" />
-                            {favoritePsLabel}
-                          </span>
+                          <span className="text-char-subtle uppercase tracking-wide text-[10px] font-medium">Preferred Position{favoritePlaystyles.length > 1 ? 's' : ''}</span>
+                          {favoritePlaystyles.map(ps => (
+                            <span key={ps.label} className={clsx('inline-flex items-center gap-1 text-xs font-medium truncate', ps.className ?? 'text-char-secondary')}>
+                              <ps.Icon size={14} weight="duotone" className="shrink-0" />
+                              {ps.label}
+                            </span>
+                          ))}
                         </div>
                       )}
 

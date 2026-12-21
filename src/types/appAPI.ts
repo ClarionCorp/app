@@ -108,11 +108,14 @@ export type CombinedMaps = {
 }
 
 // /v1/profile/:playerId
-export type PlayerProfile = {
+export type PATCHPlayerProfile = {
+  favoriteMapId: string | null;
+  favoritePlaystyle: PlaystyleEnum[];
+  commonBansById: string[];
+};
+
+export type PlayerProfile = PATCHPlayerProfile & {
   playerId: string, // just the same thing back
-  favoriteMapId: string | null,
-  favoritePlaystyle: PlaystyleEnum | null,
-  commonBansById: string[],
   donator: boolean, // future use
   updatedAt: Date | null,
   createdAt?: Date,
