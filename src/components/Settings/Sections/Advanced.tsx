@@ -29,12 +29,12 @@ export function AdvancedSettings({ settings, update }: SettingsSectionProps) {
         subtitle="Path to your OmegaStrikers installation folder."
         stretch
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center justify-end gap-2 w-full min-w-0">
           <Input
             readOnly
             value={settings.gameDirectory ?? ''}
             placeholder="Not set"
-            className="flex-1 min-w-0 w-85"
+            className="flex-1 min-w-0 max-w-3/4 hidden md:flex"
             inputClassName="text-xs font-mono truncate"
           />
           <Button

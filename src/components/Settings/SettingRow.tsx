@@ -14,7 +14,7 @@ export function SettingRow({ title, subtitle, children, vertical, stretch, disab
         <span className="text-sm font-medium text-char">{title}</span>
         <span className="text-xs text-char-subtle">{subtitle}</span>
       </div>
-      <div className={vertical ? 'w-full' : stretch ? 'flex min-w-0 justify-end' : 'shrink-0'}>{children}</div>
+      <div className={vertical ? 'w-full' : stretch ? 'flex flex-1 justify-end' : 'shrink-0'}>{children}</div>
     </div>
   );
 }
