@@ -24,7 +24,7 @@ function formatRelativeTime(date: Date): string {
   return `${Math.floor(diff / 31557600)}y ago`
 }
 
-export default function IndividualMatch({ row, myPlayerId, focused = false }: { row: MatchHistoryTable; myPlayerId: string | null; focused: boolean }) {
+export default function IndividualMatch({ row, myPlayerId, focused = false }: { row: MatchHistoryTable; myPlayerId: string | null; focused?: boolean }) {
   const [isExpanded, setIsExpanded] = useState(focused)
   const [timelineModalOpen, setTimelineModalOpen] = useState(false)
   const [customImgs, setUseCustomImgs] = useState<boolean>(true);
