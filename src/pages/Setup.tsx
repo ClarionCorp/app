@@ -266,7 +266,7 @@ export default function SetupPage() {
                     <div className="flex flex-col gap-2">
                       <p className="text-lg font-semibold text-char">Have Fun!</p>
                       <p className="text-sm text-char-secondary">
-                        If you ever need <span className="text-primary font-semibold">help</span>, click the button in the bottom right, or by pressing <span className="text-primary font-semibold">F6</span> <span className="text-xs text-char-secondary">(or <code>Fn + F6</code>)</span>.
+                        If you ever need <span className="text-primary font-semibold">help</span>, click the button in the bottom right, or by pressing <span className="text-primary font-semibold">F1</span> <span className="text-xs text-char-secondary">(or <code>Fn + F1</code>)</span>.
                       </p>
                       
                       <p className="text-sm text-char-secondary">
