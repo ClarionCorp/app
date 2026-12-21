@@ -149,7 +149,7 @@ export default function SelfStatsPage() {
 
   return (
     <motion.div
-      className="px-4 py-5 w-full space-y-3"
+      className="px-4 py-5 w-full space-y-3 contain-inline-size"
       variants={containerVariants}
       initial="hidden"
       animate="show"
