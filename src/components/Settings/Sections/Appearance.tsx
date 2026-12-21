@@ -80,7 +80,7 @@ export function AppearanceSettings({ settings, update }: SettingsSectionProps) {
           subtitle="Change the opacity of nameplates on Player Cards"
           vertical
         >
-          <div className="mb-3 pointer-events-none">
+          <div className="mb-3 pointer-events-none hidden md:flex">
             <PlayerCard
               player={previewPlayer}
               match={undefined}
