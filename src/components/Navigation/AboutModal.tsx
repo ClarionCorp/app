@@ -11,7 +11,7 @@ import {
 import { platform, version as osVersion, arch } from '@tauri-apps/plugin-os';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { getAppSettings, getUser } from '../../core/database/queries';
-import { formatBytes, getHardwareInfo, getIdentityPath, getTempDir, type HardwareInfo } from '../../core/utilities/system';
+import { formatBytes, getAiMiImgSrc, getHardwareInfo, getIdentityPath, getTempDir, type HardwareInfo } from '../../core/utilities/system';
 import { version as appVersion, ClarionAPI, OdyAPI, AiMiAPI } from '../../core/constants';
 import { getHeartbeat } from '../../core/bridgeListener';
 import type { AppSettingsTable, UserTable } from '../../types/database';
@@ -118,7 +118,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
 
             <div className="flex flex-col items-center gap-2 px-5 pt-5 pb-3">
               <img
-                src="/aimi/Plink.png"
+                src={getAiMiImgSrc('Plink.png')}
                 alt=""
                 className="size-16 rounded-lg object-cover"
               />

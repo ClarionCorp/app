@@ -21,6 +21,7 @@ import { useToast } from './UI/Toast';
 import { useDialogue } from './UI/DialogueToast';
 import { gatherSystemInfo, grabLatestAppLog } from '../core/utilities/reporting';
 import { openLogsFolder } from '../core/utilities/console';
+import { getAiMiImgSrc } from '../core/utilities/system';
 
 type View = 'home' | 'keybinds' | 'bug-report' | 'feedback';
 
@@ -53,10 +54,10 @@ const pageTitles: Record<Exclude<View, 'home'>, string> = {
 };
 
 const flavorImages: Record<View, string> = {
-  home: '/aimi/Yapping.gif',
-  keybinds: '/aimi/Keyboard.gif',
-  'bug-report': '/aimi/Sweat.gif',
-  feedback: '/aimi/Pat.png',
+  home: getAiMiImgSrc('Yapping.gif'),
+  keybinds: getAiMiImgSrc('Keyboard.gif'),
+  'bug-report': getAiMiImgSrc('Sweat.gif'),
+  feedback: getAiMiImgSrc('Pat.png'),
 };
 
 const buttonTap: Transition = { duration: 0.06, ease: [0.16, 1, 0.3, 1] };
@@ -151,7 +152,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       variant: 'success',
       title: `SUCCESS!`,
       message: `Your bug report was submitted successfully! (#${response.id}) Thank you for improving the app!`,
-      image: '/aimi/Noted.gif',
+      image: getAiMiImgSrc('Noted.gif'),
       autoDismiss: 4000
     })
     console.log(`Submitted bug report successfully.`);
@@ -186,7 +187,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       variant: 'success',
       title: `SUCCESS!`,
       message: "Your feedback was delivered successfully! Thank you~!",
-      image: '/aimi/Pat.png',
+      image: getAiMiImgSrc('Pat.png'),
       autoDismiss: 3000
     })
     console.log(`Submitted feedback successfully.`);

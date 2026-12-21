@@ -18,6 +18,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { platform } from "@tauri-apps/plugin-os";
 import { linux_launch_options, windows_default_gamedir, linux_default_gamedir } from "../core/constants";
 import { checkStartNewSession } from "../core/utilities/sessions";
+import { getAiMiImgSrc } from "../core/utilities/system";
 
 type StepId = "ue4ss" | "startup" | "account" | "auth" | "updates" | "discord";
 
@@ -181,7 +182,7 @@ export default function InitializationPage() {
             variant: 'info' as const,
             title: `Update Available! (${updateCheck.release?.tag_name})`,
             message: `The latest version is ${updateCheck.latest} and this app is on ${version}. Grab the new version for new features and the latest fixes!`,
-            image: '/aimi/Whisper.webp',
+            image: getAiMiImgSrc('Whisper.webp'),
             buttons: [
               {
                 label: 'View Release',
@@ -343,7 +344,7 @@ export default function InitializationPage() {
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
         <img
-          src={'/aimi/Noted.gif'}
+          src={getAiMiImgSrc('Noted.gif')}
           className="w-40 aspect-square rounded-xl object-cover absolute -top-56"
         />
         <span className="text-3xl font-extrabold tracking-tight text-char">

@@ -9,6 +9,7 @@ import { useDialogue } from "../components/UI/DialogueToast";
 import { AboutModal } from "../components/Navigation/AboutModal";
 import { OverlayModal } from "../components/Navigation/OverlayModal";
 import { ReloadReason } from "../types/storage";
+import { getAiMiImgSrc } from "../core/utilities/system";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -53,7 +54,7 @@ export default function HomePage() {
       case 'ACCOUNT_CHANGE':
         showDialogue({
           variant: 'info',
-          image: '/aimi/Gear.webp',
+          image: getAiMiImgSrc('Gear.webp'),
           title: 'App Reloaded!',
           message: `It appears you changed account without restarting the app. I've gone ahead and done that for you now. Happy Striking!`,
           xlImage: true,
@@ -85,7 +86,7 @@ export default function HomePage() {
           transition={{ duration: 0.4, ease: "easeOut" }}
         >
           <img
-            src={'/aimi/Full_Body.webp'}
+            src={getAiMiImgSrc('Full_Body.webp')}
             className="absolute z-0 -left-16 -bottom-36 w-96 aspect-square rounded-xl object-cover object-top brightness-90 antialiased"
             style={{
               maskImage: 'linear-gradient(to bottom, black 90%, transparent 100%)',

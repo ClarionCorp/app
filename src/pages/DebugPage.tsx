@@ -6,6 +6,7 @@ import { TRAININGS } from '../core/objects/trainings';
 import { ShieldIcon, SwordIcon } from '@phosphor-icons/react';
 import { getLatestRegion } from '../core/bridgeListener';
 import { useDialogue, DialogueConfig } from '../components/UI/DialogueToast';
+import { getAiMiImgSrc } from '../core/utilities/system';
 
 const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
   {
@@ -13,7 +14,7 @@ const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
     config: {
       variant: 'success',
       message: 'Match accepted! Loading into the arena...',
-      image: '/aimi/Laser.png',
+      image: getAiMiImgSrc('Laser.png'),
       autoDismiss: 4000,
     },
   },
@@ -22,7 +23,7 @@ const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
     config: {
       variant: 'info',
       message: "There's a new update available! I bet there's so many new features...",
-      image: '/aimi/Yapping.gif',
+      image: getAiMiImgSrc('Yapping.gif'),
       buttons: [
         { label: 'Download', onClick: () => {}, dismisses: true },
         { label: 'Dismiss', dismisses: true },
@@ -35,7 +36,7 @@ const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
     config: {
       variant: 'warning',
       message: "Failed to fetch user info! Is your game open?",
-      image: '/aimi/Pat.png',
+      image: getAiMiImgSrc('Pat.png'),
       autoDismiss: 6000,
     },
   },
@@ -44,7 +45,7 @@ const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
     config: {
       variant: 'error',
       message: 'Failed to sync match data. Please manually upload in settings or submit a bug report.',
-      image: '/aimi/Shock.png',
+      image: getAiMiImgSrc('Shock.png'),
       buttons: [{ label: 'Okay', variant: 'danger', dismisses: true }],
     },
   },
@@ -53,7 +54,7 @@ const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
     config: {
       variant: 'aimi',
       message: "This variant is used for whenever Ai.Mi is 'talking'. Like in the welcome screen.",
-      image: '/aimi/Custom_Welcome_1.webp',
+      image: getAiMiImgSrc('Wave.webp'),
       dismissible: false,
       xlImage: true,
       buttons: [{ label: "o7", variant: 'aimi', dismisses: true }],

@@ -20,6 +20,7 @@ import { getQueueObjectFromID } from '../core/objects/queues';
 import { XPTimeline } from '../components/LiveMatch/XPTimeline';
 import { XPLeaderboard } from '../components/LiveMatch/XPLeaderboard';
 import { IntermissionPredictions } from '../components/LiveMatch/IntermissionPredictions';
+import { getAiMiImgSrc } from '../core/utilities/system';
 
 const containerVariants: Variants = {
   hidden: {},
@@ -142,7 +143,7 @@ export default function CurrentMatchPage() {
               exit={{ opacity: 0 }}
             >
               <img
-                src={'/aimi/Cry.png'}
+                src={getAiMiImgSrc('Cry.png')}
                 className="w-40 aspect-square rounded-xl object-cover mb-3"
               />
               <p className="text-2xl font-bold text-error">App Blocked</p>
