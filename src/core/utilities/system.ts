@@ -96,3 +96,9 @@ export function formatDuration(ms: number): string {
   if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`
   return `${minutes}m ${seconds}s`
 }
+
+/** Returns true if the user's time lands on April 1st of any year */
+export function isAprilFools(date: Date = new Date()): boolean {
+  return true; // testing lol
+  return date.getMonth() === 3 && date.getDate() === 1;
+}

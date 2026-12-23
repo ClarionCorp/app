@@ -9,7 +9,9 @@ import { useDialogue } from "../components/UI/DialogueToast";
 import { AboutModal } from "../components/Navigation/AboutModal";
 import { OverlayModal } from "../components/Navigation/OverlayModal";
 import { ReloadReason } from "../types/storage";
-import { AiMiImage, isAprilFools } from "../components/AprilFools";
+import { AiMiImage } from "../components/AprilFools";
+import { isAprilFools } from "../core/utilities/system";
+import { useGlitch } from "react-powerglitch";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -67,6 +69,13 @@ export default function HomePage() {
     }
   }, []);
 
+  const headingGlitch = useGlitch({
+    playMode: 'always',
+    timing: { duration: 3000 },
+    glitchTimeSpan: { start: 0.5, end: 0.6 },
+    slice: { count: 4, hueRotate: true },
+  });
+
   return (
     <div className="relative min-h-[calc(100vh-3rem)]">
       <div
@@ -93,16 +102,9 @@ export default function HomePage() {
             }}
           />
           <div className="text-center py-32 translate-y-3 translate-x-7">
-            {isAprilFools()
-            ? (
-              <h1 className="text-2xl font-extrabold tracking-tight text-char">
-                Welcome back.
-              </h1>
-            ) : (
-              <h1 className="text-2xl font-extrabold tracking-tight text-char italic">
-                How can I <span className="text-char-accent">help</span>?
-              </h1>
-            )}
+            <h1 ref={isAprilFools() ? headingGlitch.ref : undefined} className="text-2xl font-extrabold tracking-tight text-char italic">
+              How can I <span className="text-char-accent">help</span>?
+            </h1>
           </div>
         </motion.div>
 
