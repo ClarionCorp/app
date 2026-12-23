@@ -1,5 +1,5 @@
 local ModName = "AiMiApp"
-local ModVersion = "1.6.3"
+local ModVersion = "1.6.4"
 
 print(string.format("\n=== %s v%s Loaded ===\n", ModName, ModVersion))
 

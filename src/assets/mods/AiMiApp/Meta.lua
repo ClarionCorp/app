@@ -297,8 +297,6 @@ function Module.Init(ModName, OUT_DIR)
                                 GameStateNew = "None" -- force GameState to be None while in queue (it can't be anything else here)
                                 GameStateTimestamp = os.time()
                                 print(string.format("[%s] Queuing for: %s", ModName, v))
-                            else
-                                print(string.format("[%s] %s (queue: %s)", ModName, MatchmakingStateNames[state] or tostring(state), v))
                             end
                         end
                     end
