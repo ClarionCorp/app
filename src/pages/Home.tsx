@@ -9,7 +9,7 @@ import { useDialogue } from "../components/UI/DialogueToast";
 import { AboutModal } from "../components/Navigation/AboutModal";
 import { OverlayModal } from "../components/Navigation/OverlayModal";
 import { ReloadReason } from "../types/storage";
-import { AiMiImage } from "../components/AprilFools";
+import { AiMiImage, AprilFoolsModal } from "../components/AprilFools";
 import { isAprilFools } from "../core/utilities/system";
 import { useGlitch } from "react-powerglitch";
 
@@ -37,6 +37,7 @@ export default function HomePage() {
   const [gameRunning, setGameRunning] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
+  const [aprilFoolsOpen, setAprilFoolsOpen] = useState(isAprilFools);
   const { show: showDialogue } = useDialogue();
 
   const QUICK_LINKS = [
@@ -154,6 +155,9 @@ export default function HomePage() {
 
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <OverlayModal open={overlayOpen} onClose={() => setOverlayOpen(false)} />
+      {(isAprilFools() && sessionStorage.getItem("AF_Dismissed") !== "true") && (
+        <AprilFoolsModal open={aprilFoolsOpen} onClose={() => {setAprilFoolsOpen(false); sessionStorage.setItem("AF_Dismissed", "true")}} />
+      )}
     </div>
   );
 }
