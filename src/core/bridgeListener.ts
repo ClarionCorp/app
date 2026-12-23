@@ -67,6 +67,14 @@ export async function onModHeartbeat(
   });
 }
 
+export async function onGameStartup(
+  handler: (payload: FileChangePayload) => void
+): Promise<UnlistenFn> {
+  return listen<FileChangePayload>('onStartupUpdate', (event) => {
+    handler(event.payload);
+  });
+}
+
 export async function isProcessRunning(name: string): Promise<boolean> {
   return invoke<boolean>('is_process_running', { name });
 }

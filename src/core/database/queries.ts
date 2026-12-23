@@ -1,8 +1,8 @@
-import { AuthTable, UserTable } from "../../types/database";
+import { AuthTable, DodgesTable, UserTable } from "../../types/database";
 import { TimelineEntry } from "../../types/ue4ss";
 import { SelfQuery } from "../../types/odyssey";
 import { db } from "./driver";
-import { appSettings, auth, currentMatch, user, matchPlayers, matchHistory, customLobby, gameSessions, onlinePlayers } from "./schema";
+import { appSettings, auth, currentMatch, user, matchPlayers, matchHistory, customLobby, gameSessions, onlinePlayers, queueDodges } from "./schema";
 import { desc, eq, inArray, sql } from "drizzle-orm";
 import { ProminentChar } from "../utilities/players";
 import {  OnlineObjectV3 } from "../../types/appAPI";
@@ -214,6 +214,10 @@ export async function updateOnlineCache(jason: OnlineObjectV3) {
 export async function resetPlayerTable(reason?: string) {
   console.debug(`Clearing matchPlayers table... (Reason: ${reason ?? 'Not provided'})`);
   await db.delete(matchPlayers).run();
+}
+
+export async function recordDodge(data: Omit<DodgesTable, "id">) {
+  return db.insert(queueDodges).values(data).run();
 }
 
 // 

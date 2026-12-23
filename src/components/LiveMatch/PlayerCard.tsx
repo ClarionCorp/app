@@ -14,6 +14,7 @@ import { getQueueGroup } from './PairedPlayers';
 import PlayerProfile from './PlayerProfile';
 import { useDialogue } from '../UI/DialogueToast';
 import { getPlaystyleClass } from '../../core/utilities/players';
+import { getGameStatus } from '../../core/objects/gameStates';
 
 function getRankBadgeText(rankInfo: RankObject, rating: number | null | undefined) {
   if (rankInfo.tier === 'Unranked' || !rating) return 'Unranked';
@@ -42,8 +43,8 @@ function RankBadge({ text, color, compactMode }: { text: string, color: string, 
 
 
 export function PlayerCard(
-  {player, match, index, isAlly = false, isMvp = false, teammates = [], nameplateOpacity = 50, compactMode, }:
-  { player: MatchPlayersTable, match: CurrentMatchTable | undefined, index: number, isAlly?: boolean, isMvp?: boolean, teammates?: MatchPlayersTable[], nameplateOpacity?: number, compactMode?: boolean }
+  {player, match, index, isAlly = false, isMvp = false, teammates = [], nameplateOpacity = 50, compactMode, isLimited }:
+  { player: MatchPlayersTable, match: CurrentMatchTable | undefined, index: number, isAlly?: boolean, isMvp?: boolean, teammates?: MatchPlayersTable[], nameplateOpacity?: number, compactMode?: boolean, isLimited?: boolean }
 ) {
   const rankInfo = getRankFromLP(player.rating);
   const queueGroup = getQueueGroup(player, teammates);
@@ -72,6 +73,9 @@ export function PlayerCard(
     player.charId ||
     (queue && queue !== 'Ranked')
   ) { hideUsername = false; }
+
+  if (isLimited && getGameStatus(match?.gameState) == 'SETUP') { hideUsername = true }; // override during setup phase if limited
+  if (player.isMe) hideUsername = false; // never hide yourself lol
 
   function openUserOnCC(username: string) {
     if (hideUsername) {

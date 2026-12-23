@@ -4,6 +4,7 @@ import { appDataDir, join } from "@tauri-apps/api/path";
 import { openPath } from "@tauri-apps/plugin-opener";
 import { getAppSettings } from "../database/queries";
 import { readDir, stat } from "@tauri-apps/plugin-fs";
+import { countDodges } from "./fair";
 
 // add autocomplete later
 export const validConsoleCommands: Record<string, string> = {
@@ -99,6 +100,10 @@ export async function runConsoleCommand(command: string) {
       return;
     case 'OPEN_UE4SS_FOLDER':
       await openUE4SSFolder();
+      return;
+    case 'COUNT_DODGES':
+      const dodges = await countDodges();
+      console.log(`You have ${dodges} dodge infringements. They expire 30d from when they were recorded.`);
       return;
     default:
       console.warn(`Invalid Command: ${cmd}`);

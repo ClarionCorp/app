@@ -103,3 +103,7 @@ export function isAprilFools(date: Date = new Date()): boolean {
   if (toggled === "true") return true;
   return date.getMonth() === 3 && date.getDate() === 1;
 }
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}

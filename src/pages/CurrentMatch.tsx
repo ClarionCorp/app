@@ -21,6 +21,7 @@ import { XPTimeline } from '../components/LiveMatch/XPTimeline';
 import { XPLeaderboard } from '../components/LiveMatch/XPLeaderboard';
 import { IntermissionPredictions } from '../components/LiveMatch/IntermissionPredictions';
 import { AiMiImage } from '../components/AprilFools';
+import { isDodgeLimited } from '../core/utilities/fair';
 
 const containerVariants: Variants = {
   hidden: {},
@@ -39,6 +40,7 @@ export default function CurrentMatchPage() {
   const [nameplateOpacity, setNameplateOpacity] = useState(50);
   const [customImgs, setUseCustomImgs] = useState<boolean>(true);
   const [compactMode, setCompactMode] = useState<boolean>(false);
+  const [isLimited, setLimitStatus] = useState<boolean>(false);
 
   useEffect(() => {
     getAppSettings().then(s => {
@@ -57,15 +59,14 @@ export default function CurrentMatchPage() {
         const matchDb = await getCurrentMatch();
         setMatchData(matchDb);
 
-        const playersDb = await getMatchPlayers();
-        setPlayers(playersDb);
+        setPlayers(await getMatchPlayers());
 
         setTrainings(await getCurrentAwakeningRotation());
 
         const lobby = await getCustomLobby();
+        setBlocked(await checkBlocked(lobby, matchDb));
 
-        const decision = await checkBlocked(lobby, matchDb);
-        setBlocked(decision);
+        setLimitStatus(await isDodgeLimited());
 
         setRetryMessage(null);
         setLoading(false);
@@ -183,7 +184,14 @@ export default function CurrentMatchPage() {
                       {shouldObfuscatePlayers && (
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
                           <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
-                          Players obfuscated until characters are locked in to prevent targeted banning in Ranked.
+                          Players are obfuscated until characters are locked in to prevent targeted banning in Ranked.
+                        </div>
+                      )}
+
+                      {!shouldObfuscatePlayers && isLimited && (
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
+                          <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
+                          Players are obfuscated until match starts because you are limited due to Dodging.
                         </div>
                       )}
 

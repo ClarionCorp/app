@@ -1,5 +1,5 @@
 local ModName = "AiMiApp"
-local ModVersion = "1.6.2"
+local ModVersion = "1.6.3"
 
 print(string.format("\n=== %s v%s Loaded ===\n", ModName, ModVersion))
 
@@ -31,3 +31,7 @@ PostGame.Init(ModName, OUT_DIR)
 -- Writes heartbeat.json in place, once on load and every minute after.
 local Heartbeat = require("Heartbeat")
 Heartbeat.Init(ModName, OUT_DIR)
+
+-- Writes startup.json in place whenever its loaded
+local Startup = require("Startup")
+Startup.Init(ModName, OUT_DIR)

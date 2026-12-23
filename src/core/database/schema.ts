@@ -188,3 +188,12 @@ export const onlinePlayers = sqliteTable("onlinePlayers", {
 
   lastUpdated: integer("lastUpdated", { mode: "timestamp" }),
 });
+
+
+// This keeps track of every time the system flagged the player as dodging a game
+export const queueDodges = sqliteTable("queueDodges", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  version: integer("version"), // technically nullable, but should be incremented if detection proc. changes
+  queue: text("queue"),
+  createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
+});
