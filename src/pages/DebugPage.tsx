@@ -6,6 +6,7 @@ import { TRAININGS } from '../core/objects/trainings';
 import { ShieldIcon, SwordIcon } from '@phosphor-icons/react';
 import { getLatestRegion } from '../core/bridgeListener';
 import { useDialogue, DialogueConfig } from '../components/UI/DialogueToast';
+import { useToast } from '../components/UI/Toast';
 
 const dialoguePreviews: { label: string; config: DialogueConfig }[] = [
   {
@@ -102,6 +103,7 @@ export default function DebugPage() {
   const polling_rate = 2000;
   const { show: showDialogue } = useDialogue();
   const [user, setUser] = useState<UserTable | null>();
+  const { toast } = useToast();
 
   useEffect(() => {
     async function poll() {
@@ -123,6 +125,17 @@ export default function DebugPage() {
 
     fetchOnce();
   }, [])
+
+  function toggleAprilFools() {
+    const current = sessionStorage.getItem("aprilfools");
+    if (current === "true") {
+      sessionStorage.setItem("aprilfools", "false");
+      toast("April Fools mode deactivated.", 'info');
+    } else {
+      sessionStorage.setItem("aprilfools", "true");
+      toast("April Fools mode activated.", 'info');
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background px-4 py-6 sm:px-6">
@@ -185,6 +198,19 @@ export default function DebugPage() {
                   {label}
                 </button>
               ))}
+            </div>
+          </div>
+
+          <div className="bg-surface-subtle border border-background-border rounded-xl px-4 pb-4 mt-3">
+            <SectionHeader title="App Controls" />
+            <div className="flex flex-wrap gap-2">
+              <button
+                key={"fools"}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer bg-surface-raised text-char hover:bg-surface-active"
+                onClick={() => toggleAprilFools()}
+              >
+                Toggle April Fools
+              </button>
             </div>
           </div>
 

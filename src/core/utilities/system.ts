@@ -99,6 +99,7 @@ export function formatDuration(ms: number): string {
 
 /** Returns true if the user's time lands on April 1st of any year */
 export function isAprilFools(date: Date = new Date()): boolean {
-  return true; // testing lol
+  const toggled = sessionStorage.getItem("aprilfools");
+  if (toggled === "true") return true;
   return date.getMonth() === 3 && date.getDate() === 1;
 }
