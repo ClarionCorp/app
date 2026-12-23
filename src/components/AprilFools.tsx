@@ -46,20 +46,24 @@ function GlitchedImage({ ref, ...props }: ComponentProps<'img'>) {
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
+    let first = true;
 
     const idle = () => {
       timeout = setTimeout(burst, rand(IDLE_MIN, IDLE_MAX));
     };
 
     const burst = () => {
+      const duration = first ? 500 : rand(BURST_MIN, BURST_MAX);
+      first = false;
+
       startGlitch();
       timeout = setTimeout(() => {
         stopGlitch();
         idle();
-      }, rand(BURST_MIN, BURST_MAX));
+      }, duration);
     };
 
-    idle();
+    burst();
 
     return () => {
       clearTimeout(timeout);
