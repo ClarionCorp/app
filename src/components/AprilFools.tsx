@@ -97,6 +97,8 @@ interface AprilFoolsModalProps {
   onClose: () => void;
 }
 
+// for anyone reading the source, I outlined all the intended the easter eggs in comments
+// obviously its not confirmed that CC owns Ai.Mi, but it works better in this case ok stfu
 export function AprilFoolsModal({ open, onClose }: AprilFoolsModalProps) {
   const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
@@ -138,7 +140,7 @@ export function AprilFoolsModal({ open, onClose }: AprilFoolsModalProps) {
                   Clarion Corporation Press Office
                 </span>
                 <span className="text-[10px] font-mono text-char-subtle mt-0.5">
-                  REF: AIMI-V2-0525 · {today}
+                  REF: AIMI-V2-0525 {/* ai.mi's birthday (may 25th) */} · {today}
                 </span>
               </div>
             </div>
@@ -172,15 +174,15 @@ export function AprilFoolsModal({ open, onClose }: AprilFoolsModalProps) {
               {/* dramatic ass quopte */}
               <blockquote className="border-l-4 border-[#11c478] bg-surface-raised rounded-r-lg px-4 py-3">
                 <p className="text-sm font-semibold italic text-char">
-                  "I'll admit... I'm a bit disappointed by the lack of resistance."
+                  "I'll admit... I'm a bit disappointed by the lack of resistance." {/* a fitting voiceline and inside joke with some friends */}
                 </p>
                 <span className="block mt-1.5 text-[11px] text-char-subtle">
-                  — John Rasmus, R&D
+                  — John Rasmus, R&D {/* i just love the john ___ joke lmao */}
                 </span>
               </blockquote>
 
               <p className="text-xs leading-relaxed text-char-secondary italic">
-                ( tl;dr Ai.Mi escaped and the app might a bit funky until tomorrow for no particular reason )
+                ( tl;dr Ai.Mi escaped and the app might a bit funky until tomorrow for no particular reason ) {/* just in case they didnt get it */}
               </p>
 
               {/* Media contact */}
@@ -189,7 +191,7 @@ export function AprilFoolsModal({ open, onClose }: AprilFoolsModalProps) {
                   <span className="text-[10px] font-semibold uppercase tracking-widest text-char-subtle">
                     Media Contact
                   </span>
-                  <span className="text-xs text-char">Nao, Director of Special Projects · reach@clarioncorp.net</span>
+                  <span className="text-xs text-char">Nao, Director of Special Projects · reach@clarioncorp.net</span> {/* our actual support email btw */}
                 </div>
                 <button
                   onClick={onClose}
