@@ -161,3 +161,15 @@ export interface PolicyDocument {
   contact: { email: string; discord: string }
   sections: PolicySection[]
 }
+
+
+/** What GET /v1/alerts returns as an array */
+export type GlobalAlert = {
+  type: 'DIALOGUE', // make sure this is synced and setup with the enum
+  severity: 'INFO' | 'NOTICE' | 'SUCCESS' | 'WARNING' | 'DANGER' | 'CRITICAL',
+  title: string | null,
+  content: string,
+  icon: string, // full, remote URL of the image
+  updatedAt: Date | null,
+  createdAt: Date,
+}

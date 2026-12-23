@@ -18,6 +18,7 @@ import { checkLocalPlayer, saveMatchToHistory, updateCustomLobby, updateGameStat
 import { sessionHeartbeat } from './core/utilities/sessions';
 import { fetchOnlineCount } from './core/utilities/appAPI';
 import { refreshCurrentUser } from './core/utilities/odyssey';
+import { GlobalAlerts } from './components/GlobalAlerts';
 
 export interface AppContextType {
   navigate: ReturnType<typeof useNavigate>;
@@ -169,6 +170,7 @@ function App() {
       </div>
  
       <GlobalButtons />
+      <GlobalAlerts />
     </div>
   );
 }

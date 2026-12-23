@@ -1,7 +1,7 @@
 // This refers to the Ai.Mi App API at https://api.aimis.app.
 
 import { eq } from "drizzle-orm";
-import { GETOnlinePlayersV3, OnlineHistoryV3, OnlineObjectV3, PlayerProfile, VersionCheck } from "../../types/appAPI";
+import { GETOnlinePlayersV3, GlobalAlert, OnlineHistoryV3, OnlineObjectV3, PlayerProfile, VersionCheck } from "../../types/appAPI";
 import { AiMiAPI, version } from "../constants";
 import { db } from "../database/driver";
 import { getAppSettings, getAuthTokens, getUser } from "../database/queries";
@@ -121,6 +121,19 @@ export async function fetchPlayerProfile(playerId: string): Promise<PlayerProfil
   const data = await res.json() as PlayerProfile;
   return data;
 }
+
+
+/** Fetch for any Global Alerts to display, if any */
+export async function fetchGlobalAlerts(): Promise<GlobalAlert[]> {
+  const res = await fetchAppAPI(`/v1/alerts`, 'GET');
+  if (!res) return [];
+
+  const data = await res.json() as GlobalAlert[];
+  return data;
+}
+
+
+
 
 // AppAPI Communication Proxy function
 // urlStub is everything after the const. e.g. "/v3/pat/request"
