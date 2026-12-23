@@ -12,20 +12,41 @@ const customSoundExts: Record<string, string> = {
   flac: 'audio/flac',
 };
 
+let audioCtx: AudioContext | null = null;
+
+/** Lazily creates a single shared AudioContext (browsers cap how many can exist). */
+function getAudioContext(): AudioContext {
+  if (!audioCtx) audioCtx = new AudioContext();
+  return audioCtx;
+}
+
 /**
  * Plays an audio file at a given volume.
+ * Routed through a Web Audio GainNode so volume can exceed 100% (HTMLAudioElement caps at 1.0).
  * @param filePath - Path to the audio asset (e.g. /sounds/foo.mp3).
- * @param volume   - Playback volume from 0 (silent) to 100 (full). Defaults to 50.
+ * @param volume   - Playback volume from 0 (silent) to 200 (double). Defaults to 50.
  * @returns The HTMLAudioElement so the caller can pause/stop it later.
  */
 export async function playAudio(filePath: string, volume: number = 50): Promise<HTMLAudioElement> {
   const audio = new Audio(filePath);
-  audio.volume = Math.max(0, Math.min(100, volume)) / 100;
-  if (filePath.startsWith('blob:')) {
-    audio.addEventListener('ended', () => URL.revokeObjectURL(filePath), { once: true });
-  }
+  audio.crossOrigin = 'anonymous';
+
+  const ctx = getAudioContext();
+  if (ctx.state === 'suspended') await ctx.resume();
+
+  const source = ctx.createMediaElementSource(audio);
+  const gain = ctx.createGain();
+  gain.gain.value = Math.max(0, Math.min(200, volume)) / 100;
+  source.connect(gain).connect(ctx.destination);
+
+  audio.addEventListener('ended', () => {
+    source.disconnect();
+    gain.disconnect();
+    if (filePath.startsWith('blob:')) URL.revokeObjectURL(filePath);
+  }, { once: true });
+
   try {
-    console.log(`[Audio] Playing: ${filePath} at volume ${audio.volume}`);
+    console.log(`[Audio] Playing: ${filePath} at gain ${gain.gain.value.toFixed(3)}`);
     await audio.play();
   } catch (err) {
     console.error(`[Audio] Failed to play audio:`, err);

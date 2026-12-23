@@ -80,7 +80,7 @@ export function QualityOfLifeSettings({ settings, update }: SettingsSectionProps
         >
           <Slider
             min={0}
-            max={100}
+            max={200}
             value={settings.queuePopVol}
             onChange={v => update({ queuePopVol: v })}
             unit="%"
