@@ -127,12 +127,12 @@ export default function DebugPage() {
   }, [])
 
   function toggleAprilFools() {
-    const current = sessionStorage.getItem("aprilfools");
+    const current = localStorage.getItem("aprilfools");
     if (current === "true") {
-      sessionStorage.setItem("aprilfools", "false");
+      localStorage.setItem("aprilfools", "false");
       toast("April Fools mode deactivated.", 'info');
     } else {
-      sessionStorage.setItem("aprilfools", "true");
+      localStorage.setItem("aprilfools", "true");
       toast("April Fools mode activated.", 'info');
     }
   }

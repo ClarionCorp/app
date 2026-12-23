@@ -343,10 +343,12 @@ export default function InitializationPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
       >
-        <AiMiImage
-          src={'/aimi/Noted.gif'}
-          className="w-40 aspect-square rounded-xl object-cover absolute -top-56"
-        />
+        <div className="absolute -top-56">
+          <AiMiImage
+            src={'/aimi/Noted.gif'}
+            className="w-40 aspect-square rounded-xl object-cover"
+          />
+        </div>
         <span className="text-3xl font-extrabold tracking-tight text-char">
           Loading Ai.Mi App...
         </span>

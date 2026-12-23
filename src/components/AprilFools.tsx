@@ -71,7 +71,13 @@ function GlitchedImage({ ref, ...props }: ComponentProps<'img'>) {
     };
   }, [startGlitch, stopGlitch]);
 
-  return <img {...props} ref={mergedRef} />;
+  // PowerGlitch moves the <img> into its own container, so give React a stable
+  // wrapper to remove instead. display: contents keeps it out of the layout.
+  return (
+    <div style={{ display: 'contents' }}>
+      <img {...props} ref={mergedRef} />
+    </div>
+  );
 }
 
 export function AiMiImage(props: ComponentProps<'img'>) {
