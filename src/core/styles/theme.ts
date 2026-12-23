@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
-import { getAiMiImgSrc } from '../utilities/system';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -32,13 +31,13 @@ export const themeMeta: Record<string, ThemeMeta> = {
   'Ai.Mi': {
     label: 'Glitch.Pop',
     description: 'The signature dark theme, with lots of colorful pink accents.',
-    icon: getAiMiImgSrc('Laser.png'),
+    icon: '/aimi/Laser.png',
     type: 'dark',
   },
   'Ai.Mi-L': {
     label: 'Glitch.Pop Light',
     description: 'A light take on the Glitchpop theme.',
-    icon: getAiMiImgSrc('Pat.png'),
+    icon: '/aimi/Pat.png',
     type: 'light',
   },
   'Clarion': {

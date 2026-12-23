@@ -21,7 +21,7 @@ import { useToast } from './UI/Toast';
 import { useDialogue } from './UI/DialogueToast';
 import { gatherSystemInfo, grabLatestAppLog } from '../core/utilities/reporting';
 import { openLogsFolder } from '../core/utilities/console';
-import { getAiMiImgSrc } from '../core/utilities/system';
+import { AiMiImage } from './AprilFools';
 
 type View = 'home' | 'keybinds' | 'bug-report' | 'feedback';
 
@@ -54,10 +54,10 @@ const pageTitles: Record<Exclude<View, 'home'>, string> = {
 };
 
 const flavorImages: Record<View, string> = {
-  home: getAiMiImgSrc('Yapping.gif'),
-  keybinds: getAiMiImgSrc('Keyboard.gif'),
-  'bug-report': getAiMiImgSrc('Sweat.gif'),
-  feedback: getAiMiImgSrc('Pat.png'),
+  home: '/aimi/Yapping.gif',
+  keybinds: '/aimi/Keyboard.gif',
+  'bug-report': '/aimi/Sweat.gif',
+  feedback: '/aimi/Pat.png',
 };
 
 const buttonTap: Transition = { duration: 0.06, ease: [0.16, 1, 0.3, 1] };
@@ -152,7 +152,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       variant: 'success',
       title: `SUCCESS!`,
       message: `Your bug report was submitted successfully! (#${response.id}) Thank you for improving the app!`,
-      image: getAiMiImgSrc('Noted.gif'),
+      image: '/aimi/Noted.gif',
       autoDismiss: 4000
     })
     console.log(`Submitted bug report successfully.`);
@@ -187,7 +187,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
       variant: 'success',
       title: `SUCCESS!`,
       message: "Your feedback was delivered successfully! Thank you~!",
-      image: getAiMiImgSrc('Pat.png'),
+      image: '/aimi/Pat.png',
       autoDismiss: 3000
     })
     console.log(`Submitted feedback successfully.`);
@@ -262,7 +262,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
                 {view === 'home' && (
                   <>
                     <div className="flex flex-col items-center gap-2">
-                      <img src={flavorImages[view]} alt="Aimi" className="size-28 rounded-xl object-cover" />
+                      <AiMiImage src={flavorImages[view]} alt="Aimi" className="size-28 rounded-xl object-cover" />
                       <span className="text-base font-semibold text-char">
                         What seems to be the <a className="text-primary font-bold">problem</a>?
                       </span>
@@ -298,7 +298,7 @@ export function HelpModal({ open, onClose }: HelpModalProps) {
                 {view !== 'home' && (
                   <>
                     <div className="flex flex-col items-center gap-2">
-                      <img src={flavorImages[view]} alt="Aimi" className="size-28 rounded-xl object-cover" />
+                      <AiMiImage src={flavorImages[view]} alt="Aimi" className="size-28 rounded-xl object-cover" />
                       <span className="text-base font-semibold text-char">{pageTitles[view]}</span>
                     </div>
 

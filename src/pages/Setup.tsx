@@ -7,7 +7,7 @@ import { PolicyDocument } from "../types/appAPI";
 import { bundledPrivacy } from "../core/objects/legal";
 import { loadPolicy } from "../core/utilities/legal";
 import { PolicyView } from "../components/PrivacyPolicy";
-import { getAiMiImgSrc } from "../core/utilities/system";
+import { AiMiImage } from "../components/AprilFools";
 
 type SetupPageId = "welcome" | "mods" | "pat" | "privacy" | "settings";
 
@@ -92,8 +92,8 @@ export default function SetupPage() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.15 }}
                   >
-                    <img
-                      src={getAiMiImgSrc('Wave.webp')}
+                    <AiMiImage
+                      src={'/aimi/Wave.webp'}
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_75%,transparent_95%)]"
                     />
                     <div className="flex flex-col gap-2">
@@ -123,8 +123,8 @@ export default function SetupPage() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.15 }}
                   >
-                    <img
-                      src={getAiMiImgSrc('Gear.webp')}
+                    <AiMiImage
+                      src={'/aimi/Gear.webp'}
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_90%,transparent)]"
                     />
                     <div className="flex flex-col gap-2">
@@ -163,8 +163,8 @@ export default function SetupPage() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.15 }}
                   >
-                    <img
-                      src={getAiMiImgSrc('Stop.webp')}
+                    <AiMiImage
+                      src={'/aimi/Stop.webp'}
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain"
                     />
                     <div className="flex flex-col gap-2">
@@ -206,8 +206,8 @@ export default function SetupPage() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.15 }}
                   >
-                    <img
-                      src={getAiMiImgSrc('Read.webp')}
+                    <AiMiImage
+                      src={'/aimi/Read.webp'}
                       className="h-36 w-auto self-center -mt-20 rounded-lg object-contain"
                     />
                     <div className="flex flex-col gap-2">
@@ -260,8 +260,8 @@ export default function SetupPage() {
                     exit={{ opacity: 0, x: -8 }}
                     transition={{ duration: 0.15 }}
                   >
-                    <img
-                      src={getAiMiImgSrc('Whisper_F1.webp')}
+                    <AiMiImage
+                      src={'/aimi/Whisper_F1.webp'}
                       className="h-48 w-auto self-center -mt-20 rounded-lg object-contain mask-[linear-gradient(to_bottom,black_95%,transparent)]"
                     />
                     <div className="flex flex-col gap-2">

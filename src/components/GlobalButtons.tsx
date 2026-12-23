@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { playAudio, selectRandomQueuePop } from '../core/utilities/audio';
 import { getAppSettings } from '../core/database/queries';
 import { QueuePopType } from '../types/settings';
-import { getAiMiImgSrc } from '../core/utilities/system';
+import { AiMiImage } from './AprilFools';
 
 // Some of these use 
 
@@ -43,7 +43,7 @@ export function GlobalButtons() {
           onClick={() => setHelpOpen(true)}
           className="pointer-events-auto flex items-center gap-1.5 pl-1 pr-3 py-1 rounded-full bg-tertiary/20 hover:bg-tertiary/60 border border-tertiary/10 text-char-secondary hover:text-char transition-colors cursor-pointer"
         >
-          <img src={getAiMiImgSrc('Pat.png')} alt="" className="size-6 rounded-full object-cover" />
+          <AiMiImage src={'/aimi/Pat.png'} alt="" className="size-6 rounded-full object-cover" />
           <span className="text-xs font-medium">Help</span>
         </button>
       </div>

@@ -96,13 +96,3 @@ export function formatDuration(ms: number): string {
   if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`
   return `${minutes}m ${seconds}s`
 }
-
-/** Get AiMi Image Sources based on image file name (e.g. "Plink.png") */
-export function getAiMiImgSrc(file: string): string {
-  return isAprilFools() ? `/aimi/aprilfools/${file}` : `/aimi/${file}` ;
-}
-
-/** Returns true if the user's time lands on April 1st of any year */
-export function isAprilFools(date: Date = new Date()): boolean {
-  return date.getMonth() === 3 && date.getDate() === 1;
-}

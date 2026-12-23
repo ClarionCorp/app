@@ -14,8 +14,6 @@ import { getQueueGroup } from './PairedPlayers';
 import PlayerProfile from './PlayerProfile';
 import { useDialogue } from '../UI/DialogueToast';
 import { getPlaystyleClass } from '../../core/utilities/players';
-import { getAiMiImgSrc } from '../../core/utilities/system';
-
 
 function getRankBadgeText(rankInfo: RankObject, rating: number | null | undefined) {
   if (rankInfo.tier === 'Unranked' || !rating) return 'Unranked';
@@ -79,7 +77,7 @@ export function PlayerCard(
     if (hideUsername) {
       showDialogue({
         variant: 'warning',
-        image: getAiMiImgSrc('Stop.webp'),
+        image: '/aimi/Stop.webp',
         title: 'Sorry!',
         message: `In order to prevent targeting specific players, I can only show you usernames after each person has locked in a character.`,
         autoDismiss: 5000

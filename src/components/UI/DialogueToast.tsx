@@ -19,6 +19,7 @@ import {
 } from 'react';
 import { cn } from '../../core/styles/theme';
 import { Button, ButtonVariant } from './Button';
+import { AiMiImage } from '../AprilFools';
 
 export type DialogueVariant = 'info' | 'warning' | 'aimi' | 'error' | 'success';
 
@@ -197,7 +198,7 @@ function DialogueBox({
       <div className="w-[95%] pointer-events-auto">
         <div className="relative">
           {hasImage && (
-            <img
+            <AiMiImage
               src={dialogue.image}
               alt=""
               draggable={false}
