@@ -23,7 +23,7 @@ export function createDodgeWatcher(onDodge: () => void) {
     hbTimer = setInterval(async () => {
       const hb = await getHeartbeat();
       const now = Math.floor(Date.now() / 1000);
-      if (state === 'IN_SETUP' && hb && now - hb > 4) {
+      if (state === 'IN_SETUP' && hb && now - hb > 4) { // heartbeat not heard from in 4 seconds (2x hb failed)
         state = 'CLOSED_DURING_SETUP'; // step 2
         stopHeartbeatWatch();
       }

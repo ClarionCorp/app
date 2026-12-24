@@ -188,10 +188,10 @@ export default function CurrentMatchPage() {
                         </div>
                       )}
 
-                      {!shouldObfuscatePlayers && isLimited && (
+                      {!shouldObfuscatePlayers && isLimited && gameStatus === 'SETUP' && (
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
                           <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
-                          Players are obfuscated until match starts because you are limited due to Dodging.
+                          Players and Ranks are obfuscated until match starts because you are temporarily limited due to excessive Dodging.
                         </div>
                       )}
 
@@ -207,6 +207,7 @@ export default function CurrentMatchPage() {
                             teammates={blueTeam}
                             nameplateOpacity={nameplateOpacity}
                             compactMode={compactMode}
+                            isLimited={isLimited}
                           />
                         ))}
                       </div>

@@ -66,6 +66,7 @@ export function PlayerCard(
   const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
   const playstyleClass = getPlaystyleClass(playstyleType);
   const peakRank = getRankFromLP(player.peakRating?.peakRating);
+  const gameStatus = getGameStatus(match?.gameState);
 
   let hideUsername = true;
   if (
@@ -74,7 +75,7 @@ export function PlayerCard(
     (queue && queue !== 'Ranked')
   ) { hideUsername = false; }
 
-  if (isLimited && getGameStatus(match?.gameState) == 'SETUP') { hideUsername = true }; // override during setup phase if limited
+  if (isLimited && gameStatus === 'SETUP' && !isAlly) { hideUsername = true }; // override during setup phase if limited
   if (player.isMe) hideUsername = false; // never hide yourself lol
 
   function openUserOnCC(username: string) {
@@ -133,7 +134,7 @@ export function PlayerCard(
         <div className="relative flex items-center gap-3">
           {/* Rank icon */}
           <div className="shrink-0 w-18 flex flex-col items-center gap-1">
-            {player.rating == null ? (
+            {(player.rating == null || (isLimited && gameStatus === 'SETUP')) ? (
               <div className="w-18 h-18 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full border-2 border-surface-overlay border-t-primary animate-spin" />
               </div>
