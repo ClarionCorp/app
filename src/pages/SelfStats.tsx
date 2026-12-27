@@ -189,7 +189,7 @@ export default function SelfStatsPage() {
               Mastery {selectedUser.masteryLevel} · {region.name}
             </p>
           </div>
-          {standing && (
+          {standing && standing.rank !== 10001 && (
             <div className="shrink-0 text-right pb-1">
               <p className="text-4xl font-black text-char tabular-nums leading-none">#{standing.rank}</p>
               <p className="text-sm font-bold text-char-subtle uppercase tracking-wider mt-1">{standing.region}</p>
