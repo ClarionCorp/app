@@ -14,7 +14,6 @@ import { getQueueGroup } from './PairedPlayers';
 import PlayerProfile from './PlayerProfile';
 import { useDialogue } from '../UI/DialogueToast';
 import { getPlaystyleClass } from '../../core/utilities/players';
-import { getGameStatus } from '../../core/objects/gameStates';
 
 function getRankBadgeText(rankInfo: RankObject, rating: number | null | undefined) {
   if (rankInfo.tier === 'Unranked' || !rating) return 'Unranked';
@@ -43,7 +42,7 @@ function RankBadge({ text, color, compactMode }: { text: string, color: string, 
 
 
 export function PlayerCard(
-  {player, match, index, isAlly = false, isMvp = false, teammates = [], nameplateOpacity = 50, compactMode, isLimited }:
+  {player, match, index, isAlly = false, isMvp = false, teammates = [], nameplateOpacity = 50, compactMode }:
   { player: MatchPlayersTable, match: CurrentMatchTable | undefined, index: number, isAlly?: boolean, isMvp?: boolean, teammates?: MatchPlayersTable[], nameplateOpacity?: number, compactMode?: boolean, isLimited?: boolean }
 ) {
   const rankInfo = getRankFromLP(player.rating);
@@ -66,7 +65,6 @@ export function PlayerCard(
   const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
   const playstyleClass = getPlaystyleClass(playstyleType);
   const peakRank = getRankFromLP(player.peakRating?.peakRating);
-  const gameStatus = getGameStatus(match?.gameState);
 
   let hideUsername = true;
   if (
@@ -74,9 +72,6 @@ export function PlayerCard(
     player.charId ||
     (queue && queue !== 'Ranked')
   ) { hideUsername = false; }
-
-  if (isLimited && gameStatus === 'SETUP') { hideUsername = true }; // override during setup phase if limited
-  if (player.isMe) hideUsername = false; // never hide yourself lol
 
   function openUserOnCC(username: string) {
     if (hideUsername) {
@@ -134,7 +129,7 @@ export function PlayerCard(
         <div className="relative flex items-center gap-3">
           {/* Rank icon */}
           <div className="shrink-0 w-18 flex flex-col items-center gap-1">
-            {(player.rating == null || (isLimited && gameStatus === 'SETUP')) ? (
+            {(player.rating == null) ? (
               <div className="w-18 h-18 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full border-2 border-surface-overlay border-t-primary animate-spin" />
               </div>

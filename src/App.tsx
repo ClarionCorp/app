@@ -16,7 +16,7 @@ import { version } from './core/constants';
 import { MatchJSON, MetaJSON, PlayersJSON, PostGameJSON } from './types/ue4ss';
 import { checkLocalPlayer, saveMatchToHistory, updateCustomLobby, updateGameState, updatePlayers, updateScore } from './core/utilities/events';
 import { sessionHeartbeat } from './core/utilities/sessions';
-import { fetchOnlineCount } from './core/utilities/appAPI';
+import { fetchAppAPI, fetchOnlineCount } from './core/utilities/appAPI';
 import { refreshCurrentUser } from './core/utilities/odyssey';
 import { GlobalAlerts } from './components/GlobalAlerts';
 import { countDodges, createDodgeWatcher, DODGE_LIMIT, DODGE_VERSION, DODGE_WARNING } from './core/utilities/fair';
@@ -98,6 +98,8 @@ function App() {
           dismissible: false, // user must click "Understood", not X.
         });
       }
+
+      await fetchAppAPI(`/v1/fairplay/dodge`, 'POST', JSON.stringify({ appVersion: version, dodgeVersion: DODGE_VERSION }));
     });
 
     const unlistens = Promise.all([

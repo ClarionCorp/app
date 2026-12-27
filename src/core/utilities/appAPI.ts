@@ -90,7 +90,7 @@ export async function requestPAT(): Promise<boolean> {
     const { jwt, rft } = await readIdentity();
     const user = await getUser();
 
-    const req = await fetch(`${AiMiAPI}/v3/pat/request`, {
+    const req = await fetch(`${AiMiAPI}/v1/pat/request`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-user-agent': 'aimi-app' },
       body: JSON.stringify({
@@ -136,7 +136,7 @@ export async function fetchGlobalAlerts(): Promise<GlobalAlert[]> {
 
 
 // AppAPI Communication Proxy function
-// urlStub is everything after the const. e.g. "/v3/pat/request"
+// urlStub is everything after the const. e.g. "/v1/pat/request"
 // body should be a const object, not stringified JSON
 /** Automatically appends and refreshes PAT if needed */
 export async function fetchAppAPI(urlStub: string, method: 'GET' | 'POST' | 'PATCH' | 'DELETE', body?: string): Promise<Response | null> {
