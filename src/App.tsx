@@ -77,17 +77,18 @@ function App() {
       });
 
       const count = await countDodges();
-      if (count >= DODGE_LIMIT) {
-        console.warn(`Dodge limit exceeded. Sending notice to user... Santa's giving you coal for Christmas.`);
-        showDialogue({
-          title: "Excessive Dodging Detected!",
-          variant: 'error',
-          message: `I've limited some app features due to you excessively leaving games during the match setup sequence. If you believe this is a mistake, contact blals.`,
-          image: '/aimi/Stop.webp',
-          buttons: [{ label: "Sorry Ai.Mi", dismisses: true }],
-          dismissible: false, // user must click "Understood", not X.
-        });
-      } else if (count >= DODGE_WARNING) {
+      // if (count >= DODGE_LIMIT) {
+      //   console.warn(`Dodge limit exceeded. Sending notice to user... Santa's giving you coal for Christmas.`);
+      //   showDialogue({
+      //     title: "Excessive Dodging Detected!",
+      //     variant: 'error',
+      //     message: `I've limited some app features due to you excessively leaving games during the match setup sequence. If you believe this is a mistake, contact blals.`,
+      //     image: '/aimi/Stop.webp',
+      //     buttons: [{ label: "Sorry Ai.Mi", dismisses: true }],
+      //     dismissible: false, // user must click "Understood", not X.
+      //   });
+      // } else 
+      if (count >= DODGE_WARNING) {
         console.warn(`Dodge warning exceeded. Sending warning to user..`);
         showDialogue({
           title: "Possible Dodging Detected!",
