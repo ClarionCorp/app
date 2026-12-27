@@ -1,0 +1,1 @@
+ALTER TABLE `matchPlayers` ADD `online` integer DEFAULT false NOT NULL;

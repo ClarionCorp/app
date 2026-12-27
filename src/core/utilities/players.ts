@@ -27,6 +27,7 @@ type ReqPlayerStats = {
   peakRating?: PlayerSeason,
   smurfProbability?: SmurfConfidence,
   playstyle?: Playstyle,
+  online: boolean,
 }
 
 export type ProminentChar = {
@@ -89,6 +90,7 @@ export async function fetchPlayerStats(username: string, playerId?: string, game
     rankedWR: 0,
     tags: [],
     nameplate: null,
+    online: false,
   };
 
   try {
@@ -112,6 +114,7 @@ export async function fetchPlayerStats(username: string, playerId?: string, game
         rankedGames: totalStats.ranked.games,
         smurfProbability: data.smurfing.confidence,
         playstyle: data.playStyle,
+        online: data.app.online,
       }
     }
 
@@ -136,6 +139,7 @@ export async function fetchPlayerStats(username: string, playerId?: string, game
         rankedGames: totalStats.ranked.games,
         smurfProbability: data.smurfing.confidence,
         playstyle: data.playStyle,
+        online: false,
       }
     }
 
@@ -227,6 +231,7 @@ export async function fetchPlayerStats(username: string, playerId?: string, game
         rankedGames: rankedTotals.games,
         tags: rankQuery?.tags ?? [],
         nameplate: getNameplate(undefined, rankQuery),
+        online: false,
       }
     }
 

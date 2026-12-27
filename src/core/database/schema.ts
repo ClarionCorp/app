@@ -122,6 +122,7 @@ export const matchPlayers = sqliteTable("matchPlayers", {
   queueMates: text("queueMates", { mode: "json" }).$type<string[]>().notNull().default([]),
   nameplate: text("nameplate", { mode: "json" }).$type<Nameplate>(),
   profile: text("profile", { mode: "json" }).$type<PlayerProfile>(),
+  online: integer("online", { mode: "boolean" }).notNull().default(false),
 });
 
 // Basic list of previous matches for local match history

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
 import {
+  GameControllerIcon,
   HeartIcon,
   LockSimpleIcon,
   SmileySadIcon,
@@ -217,6 +218,14 @@ export default function PlayerProfile({
                       Peak: Season {player.peakRating.season}
                     </span>
                   )}
+
+                  {player.online === true && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-pink">
+                      <GameControllerIcon size={12} weight="duotone" />
+                      Using App
+                    </span>
+                    )
+                  }
 
                   {player.profile?.donator && (
                     <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-char-accent">

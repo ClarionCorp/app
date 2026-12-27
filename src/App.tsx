@@ -71,7 +71,7 @@ function App() {
       console.debug('Possible dodge detected. Saving...');
       const game = await getCurrentMatch();
       await recordDodge({
-        queue: game.queue,
+        queue: game.queue ?? "queue:none",
         version: DODGE_VERSION,
         createdAt: new Date(),
       });

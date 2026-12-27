@@ -100,6 +100,7 @@ export async function updatePlayers(data: PlayersJSON) {
         nameplate: playerStats.nameplate,
         peakRating: playerStats.peakRating,
         queueMates: inferredQueueMates ? inferredQueueMates.queuemates : [],
+        online: playerStats.online,
         ...(profile && { profile }), // only add if whole is not null (no errors)
       }).where(eq(matchPlayers.username, localPlayer.username));
     } catch (e) {
