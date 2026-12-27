@@ -181,14 +181,15 @@ export default function CurrentMatchPage() {
                     <OutOfGamePanel />
                   ) : (
                     <>
-                      {shouldObfuscatePlayers && (
+                      {/* Only show one or the other. Limited takes priority since it's ~more~ limited */}
+                      {shouldObfuscatePlayers && !isLimited && (
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
                           <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
                           Players are obfuscated until characters are locked in to prevent targeted banning in Ranked.
                         </div>
                       )}
 
-                      {!shouldObfuscatePlayers && isLimited && gameStatus === 'SETUP' && (
+                      {isLimited && gameStatus === 'SETUP' && (
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
                           <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
                           Players and Ranks are obfuscated until match starts because you are temporarily limited due to excessive Dodging.

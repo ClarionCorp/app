@@ -75,7 +75,7 @@ export function PlayerCard(
     (queue && queue !== 'Ranked')
   ) { hideUsername = false; }
 
-  if (isLimited && gameStatus === 'SETUP' && !isAlly) { hideUsername = true }; // override during setup phase if limited
+  if (isLimited && gameStatus === 'SETUP') { hideUsername = true }; // override during setup phase if limited
   if (player.isMe) hideUsername = false; // never hide yourself lol
 
   function openUserOnCC(username: string) {
