@@ -97,6 +97,24 @@ export function formatDuration(ms: number): string {
   return `${minutes}m ${seconds}s`
 }
 
+/** Returns the model of GPU the webrenderer is currently using */
+export function getGPUModel(): string | null {
+  const gl = document.createElement("canvas").getContext("webgl");
+  const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+  if (!gl || !ext) return null;
+
+  const raw: string = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+  const angle = raw.match(/^ANGLE \((.+)\)$/);
+  if (!angle) return raw;
+
+  const device = angle[1].split(", ")[1] ?? angle[1];
+  return device
+    .replace(/\s*\(0x[0-9a-f]+\)/i, "")
+    .replace(/\s+Direct3D.*$/i, "")
+    .replace(/^ANGLE Metal Renderer:\s*/i, "")
+    .trim();
+}
+
 /** Returns true if the user's time lands on April 1st of any year */
 export function isAprilFools(date: Date = new Date()): boolean {
   const toggled = localStorage.getItem("aprilfools");
