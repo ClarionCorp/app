@@ -131,7 +131,7 @@ function App() {
         // Only during match end
         if (data.game_state.new_phase == 'PostGameSummary' || data.game_state.new_phase == 'EndGame') {
           const user = await getUser();
-          await fetchOnlineCount(user!.username, user!.matchmakingRegion, version, data.queue.id, data.queue.state, user!.rating)
+          await fetchOnlineCount(user!.username, user!.matchmakingRegion, user!.rating)
         }
       }),
 
@@ -180,7 +180,7 @@ function App() {
         await pushOverlayState();
         await pushQueueState();
         await sessionHeartbeat();
-        if (user) { await fetchOnlineCount(user.username, user.matchmakingRegion, version, data.queue.id, data.queue.state, user.rating) } // should always be set but whatever
+        if (user) { await fetchOnlineCount(user.username, user.matchmakingRegion, user.rating) } // should always be set but whatever
       }),
       onMatchFinalize(async (payload) => {
         // Make absolutely sure the user exists in the db before attempting to save

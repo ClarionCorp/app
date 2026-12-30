@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { GETOnlinePlayersV3, GlobalAlert, OnlineHistoryV3, OnlineObjectV3, PlayerProfile, VersionCheck } from "../../types/appAPI";
 import { AiMiAPI, version } from "../constants";
 import { db } from "../database/driver";
-import { getAppSettings, getAuthTokens, getUser } from "../database/queries";
+import { getAppSettings, getAuthTokens, getCurrentMatch, getUser } from "../database/queries";
 import { auth } from "../database/schema";
 import { readIdentity } from "../init";
 import { getRegionObjectFromOdyRegion, OdyRegion } from "../objects/regions";
@@ -32,7 +32,7 @@ export async function checkForUpdates(): Promise<VersionCheck> {
 }
 
 // Fetches total online for your region + updates AppAPI with our queueState & ID.
-export async function fetchOnlineCount(username: string | null, region: OdyRegion | null, version: string, queueId: string | null, queueState: string, rating?: number | null, playerId?: string,): Promise<OnlineObjectV3 | null> {
+export async function fetchOnlineCount(username: string | null, region: OdyRegion | null, rating?: number | null, playerId?: string,): Promise<OnlineObjectV3 | null> {
   console.debug(`Fetching online player count...`);
   const validPAT = sessionStorage.getItem('isPATValid');
 
@@ -50,8 +50,16 @@ export async function fetchOnlineCount(username: string | null, region: OdyRegio
   }
   
   else {
-    const response = await fetchAppAPI('/v3/online', 'POST', JSON.stringify({ username, region, version, queueId, queueState, ...(rating != null && { rating }), playerId }));
-    if (!response || !response.ok) { console.warn(`Failed to send online status!`, JSON.stringify({ username, region, version, rating, queueId, queueState }, null, 0)); return null; };
+    const currentMatch = await getCurrentMatch();
+    const response = await fetchAppAPI('/v3/online', 'POST', JSON.stringify({
+      username,
+      region,
+      version,
+      queueId: currentMatch.queue,
+      queueState: currentMatch.queueState,
+      ...(rating != null && { rating }),
+      playerId }));
+    if (!response || !response.ok) { console.warn(`Failed to send online status!`, JSON.stringify({ username, region, version, rating, queueId: currentMatch.queue, queueState: currentMatch.queueState }, null, 0)); return null; };
 
     const data = await response.json() as GETOnlinePlayersV3;
 
