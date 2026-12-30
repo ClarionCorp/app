@@ -5,6 +5,8 @@ import { join, tempDir } from "@tauri-apps/api/path";
 import { exists, mkdir, readTextFile, remove, writeFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import { invoke } from "@tauri-apps/api/core";
 import { fetch } from "@tauri-apps/plugin-http";
+import { AiMiAPI } from "../constants";
+import { getAppSettings } from "../database/queries";
 
 const ue4ssRelativePaths = [
   'OmegaStrikers/Binaries/Win64/Mods',
@@ -24,6 +26,7 @@ type UnInstallProgressCallback = (stage: 'checking' | 'removing' | 'cleaning' | 
 // The main function for checking if UE4SS is installed, and setting it up/updating if it isn't.
 // Returns true if UE4SS was freshly installed (game restart required).
 export async function checkUE4SS(gameDirectory: string, onProgress?: InstallProgressCallback): Promise<boolean> {
+  const settings = await getAppSettings();
   try {
     onProgress?.('checking', 0, 'Checking if UE4SS is installed...');
     let ue4ss_installed = true;
@@ -33,15 +36,18 @@ export async function checkUE4SS(gameDirectory: string, onProgress?: InstallProg
       await Promise.all(ue4ssRelativePaths.map(async p => exists(await join(gameDirectory, p))))
     ).every(Boolean);
 
-    if (doCoreFilesExist == false) {
+    if (
+      doCoreFilesExist == false ||
+      !settings.lastLoadedVersion // for now, since we just added it, check if it's falsy
+    ) {
       ue4ss_installed = false;
       // We need to download and install UE4SS before continuing
-      onProgress?.('downloading', 10, 'Fetching UE4SS from GitHub...');
+      onProgress?.('downloading', 10, 'Fetching UE4SS from API...');
       console.log(`Installing UE4SS..`);
 
-      // Fetch UE4SS download binaries
-      const ue4ss_response = await fetch('https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v3.0.1/UE4SS_v3.0.1.zip', { method: 'GET' });
-      if (!ue4ss_response.ok) throw new Error(`GitHub Download Failed: ${ue4ss_response.status}`);
+      // Fetch UE4SS zip (repacked to reduce bloat + change default settings)
+      const ue4ss_response = await fetch(`${AiMiAPI}/assets/ue4ss/UE4SS_v3.0.1-repacked.zip`, { method: 'GET' });
+      if (!ue4ss_response.ok) throw new Error(`UE4SS Download Failed: ${ue4ss_response.status}`);
 
       const ue4ss_contentLength = Number(ue4ss_response.headers.get('Content-Length') ?? 0);
       const ue4ss_reader = ue4ss_response.body!.getReader();
@@ -67,7 +73,7 @@ export async function checkUE4SS(gameDirectory: string, onProgress?: InstallProg
 
       // Save to temp
       const tmp = await tempDir();
-      const ue4ss_zipPath = await join(tmp, 'UE4SS_v3.0.1.zip');
+      const ue4ss_zipPath = await join(tmp, 'UE4SS_v3.0.1-repacked.zip');
       await writeFile(ue4ss_zipPath, ue4ss_bytes);
 
       // Extract
@@ -77,13 +83,6 @@ export async function checkUE4SS(gameDirectory: string, onProgress?: InstallProg
         destDir: await join(gameDirectory, 'OmegaStrikers/Binaries/Win64/'),
       });
 
-      // Overwrite the default mods.txt with a cut-down version
-      onProgress?.('installing', 45, 'Setting up defaults...');
-      // Disable ConsoleEnabledMod in full release lol
-      await writeTextFile(
-        await join(gameDirectory, 'OmegaStrikers/Binaries/Win64/Mods/mods.txt'),
-        `ConsoleCommandsMod : 0 \nConsoleEnablerMod : 1 \n\n; Built-in keybinds, do not move up! \nKeybinds : 1 \n`
-      );
       console.log(`Finished UE4SS installation script.`);
     }
 
@@ -134,7 +133,7 @@ export async function checkUE4SS(gameDirectory: string, onProgress?: InstallProg
 
   } catch (e) {
     console.error(`[UE4SS] Failed to install UE4SS!`, e);
-    return false;
+    throw new Error(`Failed to install UE4SS.\n\n${e}`);
   }
 }
 

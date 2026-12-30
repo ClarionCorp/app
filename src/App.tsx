@@ -19,7 +19,7 @@ import { sessionHeartbeat } from './core/utilities/sessions';
 import { fetchAppAPI, fetchOnlineCount } from './core/utilities/appAPI';
 import { refreshCurrentUser } from './core/utilities/odyssey';
 import { GlobalAlerts } from './components/GlobalAlerts';
-import { countDodges, createDodgeWatcher, DODGE_LIMIT, DODGE_VERSION, DODGE_WARNING } from './core/utilities/fair';
+import { countDodges, createDodgeWatcher, DODGE_VERSION, DODGE_WARNING } from './core/utilities/fair';
 import { useDialogue } from './components/UI/DialogueToast';
 
 export interface AppContextType {

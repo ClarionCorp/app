@@ -9,6 +9,7 @@ import { OdyRegion } from "../objects/regions";
 // Only one row that stores basic app settings
 export const appSettings = sqliteTable("appSettings", {
   id: integer("id").primaryKey(),
+  lastLoadedVersion: text("lastLoadedVersion"), // so we can auto run checks/patches on new versions
   seenWelcome: integer("seenWelcome", { mode: "boolean" }).notNull().default(false), // going to the leave this one up here
   gameDirectory: text("gameDirectory"),
   drpcEnabled: integer("drpcEnabled", { mode: "boolean" }).notNull().default(true),

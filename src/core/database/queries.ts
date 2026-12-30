@@ -29,7 +29,8 @@ export async function upsertAppSettings(
     'exitOnGameClose' |
     'sendMatchData' |
     'seenWelcome' |
-    'acceptedPrivacy'
+    'acceptedPrivacy' |
+    'lastLoadedVersion'
   >>
 ) {
   return db.insert(appSettings).values({ id: 1, createdAt: new Date(), ...data }).onConflictDoUpdate({

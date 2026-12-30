@@ -206,6 +206,7 @@ export default function InitializationPage() {
         if (cancelled) return;
 
         setProgress(100);
+        await upsertAppSettings({ lastLoadedVersion: version });
         await new Promise(res => setTimeout(res, 100));
         navigate('/home');
       } catch (err) {
