@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { getCurrentMatch, getOnlineCache, getUser, updateOnlineCache } from '../../core/database/queries';
-import { StatusUrl, version } from '../../core/constants';
+import { StatusUrl } from '../../core/constants';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { fetchOnlineCount } from '../../core/utilities/appAPI';
 import OnlineGraphs from '../OnlineGraphs';
@@ -58,12 +58,10 @@ export default function TopBar({ border = false }: TopBarProps) {
   // Update cache table
   useEffect(() => {
     async function tick() {
-      const match = await getCurrentMatch();
-
       const user = await getUser();
       const username = user?.username;
 
-      const jason = await fetchOnlineCount(username ?? null, user?.matchmakingRegion ?? null, version, match.queue, match.queueState ?? 'Idle', user?.rating, user?.playerId);
+      const jason = await fetchOnlineCount(username ?? null, user?.matchmakingRegion ?? null, user?.rating, user?.playerId);
       if (!jason) return;
       await updateOnlineCache(jason);
       console.debug(`Updated online cache!`);

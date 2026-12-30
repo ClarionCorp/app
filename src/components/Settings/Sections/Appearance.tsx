@@ -135,5 +135,6 @@ const PREVIEW_PLAYER: MatchPlayersTable = {
     nameplateId: 'NameplateData_OmegaStrikers',
     nameplateUrl: `https://api.clarioncorp.net/assets/nameplate/NameplateData_OmegaStrikers.webp`
   },
-  profile: null
+  profile: null,
+  online: false,
 };
