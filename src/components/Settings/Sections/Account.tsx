@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { WarningIcon } from "@phosphor-icons/react";
 import { PlaystyleEnum, playstyleToEnum } from "../../../core/overlay";
 import { fetchAppAPI } from "../../../core/utilities/appAPI";
 import { MAPS } from "../../../core/objects/maps";
@@ -44,8 +45,12 @@ export function AccountSettings() {
   const [playstyles, setPlaystyles] = useState<PlaystyleEnum[]>(cachedProfile?.favoritePlaystyle ?? []);
   const [bans, setBans] = useState<string[]>(cachedProfile?.commonBansById ?? []);
 
+  const patInvalid = sessionStorage.getItem('isPATValid') === 'false';
+  const disabled = !loaded || patInvalid;
+
   useEffect(() => {
-    if (cachedProfile) return;
+    // Without a valid PAT the fetch would fail and cache an empty profile
+    if (cachedProfile || patInvalid) return;
     let cancelled = false;
     fetchProfile().then(profile => {
       cachedProfile = profile;
@@ -90,11 +95,18 @@ export function AccountSettings() {
 
   return (
     <>
+      {patInvalid && (
+        <div className="flex items-center gap-2 mb-4 px-4 py-1.5 rounded-xl border border-surface-border bg-surface-subtle text-char-subtle text-xs font-medium">
+          <WarningIcon size={14} weight="fill" className="shrink-0 text-tertiary" />
+          Your account could not be validated, so profile options can't be changed right now. Please open the game to make changes.
+        </div>
+      )}
+
       <SettingGroup label="Player Profile Options">
         <SettingRow
           title="Favorite Map"
           subtitle="Shown on your public profile."
-          disabled={!loaded}
+          disabled={disabled}
         >
           <SettingSelect value={favoriteMap} options={MAP_OPTIONS} labels={MAP_LABELS} onChange={changeMap} />
         </SettingRow>
@@ -103,7 +115,7 @@ export function AccountSettings() {
           title="Preferred Playstyles"
           subtitle="The playstyle badges shown on your public profile."
           vertical
-          disabled={!loaded}
+          disabled={disabled}
         >
           <div className="flex flex-wrap gap-2">
             {PLAYSTYLE_OPTIONS.map(label => {
@@ -128,7 +140,7 @@ export function AccountSettings() {
           title="Common Bans"
           subtitle={`Strikers you don't like playing against. Only your teammates can see this. (${bans.length}/${MAX_BANS})`}
           vertical
-          disabled={!loaded}
+          disabled={disabled}
         >
           <div className="flex flex-wrap gap-2">
             {characters.map(c => {
