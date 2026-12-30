@@ -110,14 +110,29 @@ export function Slider({ min, max, value, onChange, stops, unit, disabled }: Sli
 
       {/* Current value display — value tracks the thumb, min/max anchored to track ends */}
       <div className="relative h-5">
-        <span className="absolute left-0 text-xs text-char-subtle leading-5">{min}{unit}</span>
         <span
-          className="absolute text-sm font-semibold text-char tabular-nums leading-5 -translate-x-1/2"
-          style={{ left: `calc(8px + (100% - 16px) * ${pct} / 100)` }}
+          className={cn(
+            'absolute left-0 text-xs text-char-subtle leading-5 transition-opacity',
+            pct < 12 && 'opacity-0'
+          )}
+        >
+          {min}{unit}
+        </span>
+        {/* Shift by pct% of its own width so it's left-aligned at min, right-aligned at max */}
+        <span
+          className="absolute text-sm font-semibold text-char tabular-nums leading-5"
+          style={{ left: `${pct}%`, transform: `translateX(-${pct}%)` }}
         >
           {value}{unit}
         </span>
-        <span className="absolute right-0 text-xs text-char-subtle leading-5">{max}{unit}</span>
+        <span
+          className={cn(
+            'absolute right-0 text-xs text-char-subtle leading-5 transition-opacity',
+            pct > 88 && 'opacity-0'
+          )}
+        >
+          {max}{unit}
+        </span>
       </div>
     </div>
   );

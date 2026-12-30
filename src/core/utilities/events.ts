@@ -6,7 +6,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "../database/driver";
 import { currentMatch, customLobby, matchPlayers } from "../database/schema";
 import { MatchJSON, MetaJSON, PlayersJSON, PostGameJSON, TimelineEventType } from "../../types/ue4ss";
-import { appendTimelineEntry, deleteCustomLobby, getCurrentMatch, getCustomLobby, getLatestMatchHistory, getMatchPlayers, getUser, insertMatchHistory, updatePlayerRating } from "../database/queries";
+import { appendTimelineEntry, deleteCustomLobby, getAuthTokens, getCurrentMatch, getCustomLobby, getLatestMatchHistory, getMatchPlayers, getUser, insertMatchHistory, updatePlayerRating } from "../database/queries";
 import { MatchPlayer } from "../../types/ue4ss";
 import { getLevelFromXP } from "../objects/levels";
 import { CurrentMatchTable, CustomLobbyTable, MatchPlayersTable } from "../../types/database";
@@ -18,6 +18,7 @@ import { updateSession } from "./sessions";
 import { AiMiAPI } from "../constants";
 import { GOALIE_GEAR } from "../objects/trainings";
 import { POSTMatchHistoryPlayerV1, POSTMatchHistoryV1 } from "../../types/appAPI";
+import { fetchPlayerProfile } from "./appAPI";
 
 const diffSeconds = (a: Date, b: Date) => Math.abs(b.getTime() - a.getTime()) / 1000;
 const flags =  ['blockapp', 'eusl', 'bub', 'osas', 'euos'];
@@ -80,10 +81,11 @@ export async function updatePlayers(data: PlayersJSON) {
   // Here, we grab their rating, playstyle, smurf rating, and basic stats.
   for (const localPlayer of players.filter(p => p.rating === null)) {
     // fetch and set ratings and other stats (if empty)
-    console.log(`Fetching statistical data for ${localPlayer.username}...`)
+    console.log(`Fetching statistical data for ${localPlayer.playerId}...`)
     try {
       const playerStats = await fetchPlayerStats(localPlayer.username, localPlayer.playerId, mode);
       const inferredQueueMates = await getInferredQueueMates(localPlayer.username);
+      const profile = await fetchPlayerProfile(localPlayer.playerId);
       await db.update(matchPlayers).set({
         rating: playerStats.rating, // will be 0 if not found
         favChar: playerStats.favChar ?? undefined,
@@ -98,6 +100,8 @@ export async function updatePlayers(data: PlayersJSON) {
         nameplate: playerStats.nameplate,
         peakRating: playerStats.peakRating,
         queueMates: inferredQueueMates ? inferredQueueMates.queuemates : [],
+        online: playerStats.online,
+        ...(profile && { profile }), // only add if whole is not null (no errors)
       }).where(eq(matchPlayers.username, localPlayer.username));
     } catch (e) {
       console.warn(`No rank data could be found for ${localPlayer.username}.`);
@@ -348,10 +352,17 @@ export async function uploadLatestMatch() {
       playedAt: Math.floor(latestEntry.createdAt.getTime() / 1000),
     }
 
+    const auth = await getAuthTokens();
+
     const res = await fetch(`${AiMiAPI}/v1/matches`, {
       method: 'POST',
       body: JSON.stringify(formattedBody),
-      headers: { 'x-user-agent': 'aimi-app', 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-agent': 'aimi-app',
+        ...(auth?.pat ? { 'x-pat': auth.pat } : {}),
+        ...(auth?.playerId ? { 'x-playerid': auth.playerId } : {}),
+      },
     });
 
     const data = await res.json();

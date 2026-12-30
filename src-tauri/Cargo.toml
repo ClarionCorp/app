@@ -1,6 +1,6 @@
 [package]
 name = "aimiapp"
-version = "2.0.0"
+version = "2.1.0"
 description = "An Omega Strikers companion app"
 authors = ["blals"]
 edition = "2021"
@@ -15,30 +15,30 @@ name = "aimiapp_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "=2.7.4", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
-tauri-plugin-opener = "2"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-tauri-plugin-fs = "2"
-tauri-plugin-os = "2"
-tauri-plugin-process = "2"
-tauri-plugin-drpc = "0.1.6"
-reqwest = { version = "0.12", features = ["stream"] }
-futures-util = "0.3"
-zip = "2"
-tokio = { version = "1", features = ["full"] }
-tauri-plugin-http = "2.5.8"
-tauri-plugin-dialog = "2"
-sysinfo = "0.38.4"
-axum = "0.7"
-tower-http = { version = "0.5", features = ["cors"] }
-rust-embed = "8"
-mime_guess = "2"
-tokio-stream = { version = "0.1", features = ["sync"] }
-notify = "6"
-tauri-plugin-libsql = { version = "0.1.0", default-features = false, features = ["core"] }
-tauri-plugin-single-instance = "2"
-tauri-plugin-window-state = "2"
+tauri = { version = "=2.12.5", features = [] }
+tauri-plugin-opener = "=2.7.2"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+tauri-plugin-fs = "=2.7.1"
+tauri-plugin-os = "=2.4.0"
+tauri-plugin-process = "=2.4.0"
+tauri-plugin-drpc = "=0.1.6"
+reqwest = { version = "=0.12.28", features = ["stream"] }
+futures-util = "=0.3.34"
+zip = "=2.6.1"
+tokio = { version = "=1.54.1", features = ["full"] }
+tauri-plugin-http = "=2.8.3"
+tauri-plugin-dialog = "=2.8.4"
+sysinfo = "=0.38.4"
+axum = "=0.7.9"
+tower-http = { version = "=0.5.2", features = ["cors"] }
+rust-embed = "=8.13.0"
+mime_guess = "=2.0.5"
+tokio-stream = { version = "=0.1.19", features = ["sync"] }
+notify = "=6.1.1"
+tauri-plugin-libsql = { version = "=0.1.0", default-features = false, features = ["core"] }
+tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-window-state = "=2.5.0"

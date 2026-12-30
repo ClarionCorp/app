@@ -10,6 +10,7 @@ This is an all-in-one version of the mod with modules for different tasks.
 | Players.lua   | All Match Players. Usernames, character, xp, trainings, etc.  | PlayerFinderMod               |
 | PostGame.lua  | Just gathers and formats the Post Match Summary page.         | PostGameStatsMod              |
 | Heartbeat.lua | Polls every minute and inserts a timestamp for it. (No hooks) | —                             |
+| Startup.lua   | Writes a new timestamp whenever it's loaded (game startup)    | —                             |
 
 ## Limitations
 Working with UE4SS has been... interesting. There is no async calls, so we need to heavily cache and only do medium to large functions when absolutely necessary.

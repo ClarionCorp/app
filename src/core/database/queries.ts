@@ -1,11 +1,12 @@
-import { AuthTable, UserTable } from "../../types/database";
+import { AuthTable, DodgesTable, UserTable } from "../../types/database";
 import { TimelineEntry } from "../../types/ue4ss";
 import { SelfQuery } from "../../types/odyssey";
 import { db } from "./driver";
-import { appSettings, auth, currentMatch, user, matchPlayers, matchHistory, customLobby, gameSessions, onlinePlayers } from "./schema";
+import { appSettings, auth, currentMatch, user, matchPlayers, matchHistory, customLobby, gameSessions, onlinePlayers, queueDodges } from "./schema";
 import { desc, eq, inArray, sql } from "drizzle-orm";
 import { ProminentChar } from "../utilities/players";
-import { POSTOnlinePlayersV2 } from "../../types/appAPI";
+import {  OnlineObjectV3 } from "../../types/appAPI";
+import { OdyRegion } from "../objects/regions";
 
 // Just using a basic translation file since I am still new to Drizzle
 
@@ -27,7 +28,9 @@ export async function upsertAppSettings(
     'queuePopType' |
     'exitOnGameClose' |
     'sendMatchData' |
-    'seenWelcome'
+    'seenWelcome' |
+    'acceptedPrivacy' |
+    'lastLoadedVersion'
   >>
 ) {
   return db.insert(appSettings).values({ id: 1, createdAt: new Date(), ...data }).onConflictDoUpdate({
@@ -119,6 +122,7 @@ export async function upsertUser(data: SelfQuery) {
         : entry.nameHistory;
       return tx.update(user).set({
         ...data,
+        matchmakingRegion: data.matchmakingRegion as OdyRegion,
         discordId: data.discordConnection?.discordId ?? null,
         lastDisplayNameChangeTimestamp,
         nameHistory,
@@ -129,6 +133,7 @@ export async function upsertUser(data: SelfQuery) {
     return tx.insert(user).values({
       ...data,
       tags: data.tags,
+      matchmakingRegion: data.matchmakingRegion as OdyRegion,
       gameLiftRegionUrls: data.gameLiftRegionUrls,
       discordId: data.discordConnection?.discordId ?? null,
       lastDisplayNameChangeTimestamp,
@@ -191,13 +196,13 @@ export async function softResetMatchTable() {
     .where(eq(currentMatch.id, 1));
 }
 
-export async function updateOnlineCache(jason: POSTOnlinePlayersV2) {
+export async function updateOnlineCache(jason: OnlineObjectV3) {
   const values = {
     total: jason.total,
     idling: jason.idling,
     in_game: jason.in_game,
     seen: jason.seen,
-    in_your_queue: jason.in_your_queue,
+    queues: jason.queues,
     lastUpdated: new Date(),
   };
 
@@ -210,6 +215,10 @@ export async function updateOnlineCache(jason: POSTOnlinePlayersV2) {
 export async function resetPlayerTable(reason?: string) {
   console.debug(`Clearing matchPlayers table... (Reason: ${reason ?? 'Not provided'})`);
   await db.delete(matchPlayers).run();
+}
+
+export async function recordDodge(data: Omit<DodgesTable, "id">) {
+  return db.insert(queueDodges).values(data).run();
 }
 
 // 

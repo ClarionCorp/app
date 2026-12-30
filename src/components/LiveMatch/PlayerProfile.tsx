@@ -2,27 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import clsx from 'clsx';
 import {
-  ChartBarIcon,
+  GameControllerIcon,
+  HeartIcon,
   LockSimpleIcon,
-  ShieldIcon,
   SmileySadIcon,
-  SwordIcon,
 } from '@phosphor-icons/react';
 import { MatchPlayersTable } from '../../types/database';
-import { PlaystyleType, SmurfConfidence } from '../../types/clarion';
+import { SmurfConfidence } from '../../types/clarion';
 import { getRankFromLP } from '../../core/objects/ranks';
 import { getCharacterFromId } from '../../core/objects/characters';
-import { ProminentChar } from '../../core/utilities/players';
+import { getMapObjectFromID } from '../../core/objects/maps';
+import { convertPlaystyleToLabel, getPlaystyleClass, getPlaystyleIcon, ProminentChar } from '../../core/utilities/players';
 import { getClampedPopoverPosition } from '../../core/utilities/popover';
 import RankIcon from '../Rank';
-
-const PLAYSTYLE_CLASSES: Record<Exclude<PlaystyleType, 'Generic Forward' | 'Generic Goalie'>, string> = {
-  'Brawler': 'text-match-brawler',
-  'Midfielder': 'text-match-midfielder',
-  'Hard Forward': 'text-match-hardfwd',
-  'Offensive Goalie': 'text-match-offgoalie',
-  'Defensive Goalie': 'text-match-defgoalie',
-};
 
 const smurfLabels: Record<SmurfConfidence, string> = {
   none: 'No',
@@ -91,6 +83,7 @@ function CharacterCell({ char }: { char: ProminentChar | undefined }) {
 export default function PlayerProfile({
   player,
   obfuscate = false,
+  isEnemy = false,
   children,
 }: {
   player: MatchPlayersTable;
@@ -117,16 +110,25 @@ export default function PlayerProfile({
 
   const rankInfo = getRankFromLP(player.rating);
   const peakRankInfo = player.peakRating?.peakRating ? getRankFromLP(player.peakRating.peakRating) : null;
-  const roleKey = (player.role?.toLowerCase() ?? null) as 'forward' | 'goalie' | null;
-  const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
-  const playstyleClass = playstyleType && playstyleType in PLAYSTYLE_CLASSES
-    ? PLAYSTYLE_CLASSES[playstyleType as keyof typeof PLAYSTYLE_CLASSES]
-    : null;
 
   const queueRows: { label: string; queue: 'Normal' | 'Ranked'; games: number | null | undefined; winrate: number | null | undefined }[] = [
     { label: 'Normal', queue: 'Normal', games: player.normGames, winrate: player.normWR },
     { label: 'Ranked', queue: 'Ranked', games: player.rankedGames, winrate: player.rankedWR },
   ];
+
+  // Profile Stuff
+  const isGoalie = player.role === 'Goalie';
+  const favoritePlaystyles = (player.profile?.favoritePlaystyle ?? [])
+    .filter(ps => ps.endsWith('_GOALIE') === isGoalie)
+    .map(ps => {
+      const label = convertPlaystyleToLabel(ps);
+      return { label, className: getPlaystyleClass(label), Icon: getPlaystyleIcon(label) };
+    });
+  const favoriteMap = player.profile?.favoriteMapId ? getMapObjectFromID(player.profile.favoriteMapId) : null;
+  const showMap = !!favoriteMap?.mapId; // getMapObjectFromID returns an empty 'Unknown' map for unrecognised ids
+  const showTarget = !obfuscate && favoritePlaystyles.length > 0;
+  const commonBans = !isEnemy ? (player.profile?.commonBansById ?? []) : []; // bans are teammate-only
+  const showProfileFields = showMap || showTarget || commonBans.length > 0;
 
   return (
     <>
@@ -217,24 +219,21 @@ export default function PlayerProfile({
                     </span>
                   )}
 
-                  {player.accLevel != null && (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-char-secondary">
-                      <ChartBarIcon size={12} weight="duotone" />
-                      Lv. {player.accLevel}
+                  {player.online === true && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-pink">
+                      <GameControllerIcon size={12} weight="duotone" />
+                      Using App
                     </span>
-                  )}
+                    )
+                  }
 
-                  {playstyleType && (
-                    <span className={clsx(
-                      'inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5',
-                      playstyleClass ?? 'text-char-secondary'
-                    )}>
-                      {player.role === 'Forward'
-                        ? <SwordIcon size={12} weight="duotone" />
-                        : <ShieldIcon size={12} weight="duotone" />}
-                      {playstyleType.replace('Generic ', '')}
+                  {player.profile?.donator && (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5 text-char-accent">
+                      <HeartIcon size={12} weight="duotone" />
+                      Donator
                     </span>
-                  )}
+                    )
+                  }
 
                   <span className={clsx(
                     'inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded-md border border-current/20 bg-current/5',
@@ -285,6 +284,56 @@ export default function PlayerProfile({
                   </tbody>
                 </table>
               </div>
+
+              {/* Custom Fields */}
+              {showProfileFields && (
+                <div className="grid grid-flow-col auto-cols-fr gap-2 px-4 pb-4">
+                  {showMap && favoriteMap && (
+                    <div className="relative rounded-lg overflow-hidden border border-surface-border bg-surface-raised/40 min-w-0">
+                      {favoriteMap.image && (
+                        <>
+                          <img src={favoriteMap.image} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none select-none" />
+                          <div aria-hidden className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top right, var(--color-surface) 15%, transparent 100%)' }} />
+                        </>
+                      )}
+                      <div className="relative flex flex-col justify-end h-full px-3 py-2.5">
+                        <span className="text-char-subtle uppercase tracking-wide text-xs font-medium">Favorite Map</span>
+                        <span className="text-base font-semibold text-char truncate">{favoriteMap.mapName}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {(showTarget || commonBans.length > 0) && (
+                    <div className="flex flex-col gap-1 rounded-lg border border-surface-border bg-surface-raised/40 px-2.5 py-2 min-w-0">
+                      {showTarget && favoritePlaystyles?.length > 0 && (
+                        <div className="flex flex-col gap-1">
+                          <span className="text-char-subtle uppercase tracking-wide text-[10px] font-medium">Preferred Position{favoritePlaystyles.length > 1 ? 's' : ''}</span>
+                          {favoritePlaystyles.map(ps => (
+                            <span key={ps.label} className={clsx('inline-flex items-center gap-1 text-xs font-medium truncate', ps.className ?? 'text-char-secondary')}>
+                              <ps.Icon size={14} weight="duotone" className="shrink-0" />
+                              {ps.label}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {commonBans.length > 0 && (
+                        <div className="flex flex-col gap-1 mt-2">
+                          <span className="text-char-subtle uppercase tracking-wide text-[10px] font-medium">Doesn't like playing against</span>
+                          <span className="flex items-center gap-1">
+                            {commonBans.map(id => (
+                              <span key={id} className="w-12 aspect-square rounded-sm overflow-hidden shrink-0">
+                                <img src={`/characters/portrait/${id}.webp`} alt={getCharacterFromId(id)?.name ?? id} className="w-full h-full object-cover" />
+                              </span>
+                            ))}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
             </div>
           </motion.div>
         )}

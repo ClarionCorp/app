@@ -20,6 +20,8 @@ import { getQueueObjectFromID } from '../core/objects/queues';
 import { XPTimeline } from '../components/LiveMatch/XPTimeline';
 import { XPLeaderboard } from '../components/LiveMatch/XPLeaderboard';
 import { IntermissionPredictions } from '../components/LiveMatch/IntermissionPredictions';
+import { AiMiImage } from '../components/AprilFools';
+import { isDodgeLimited } from '../core/utilities/fair';
 
 const containerVariants: Variants = {
   hidden: {},
@@ -38,6 +40,7 @@ export default function CurrentMatchPage() {
   const [nameplateOpacity, setNameplateOpacity] = useState(50);
   const [customImgs, setUseCustomImgs] = useState<boolean>(true);
   const [compactMode, setCompactMode] = useState<boolean>(false);
+  const [isLimited, setLimitStatus] = useState<boolean>(false);
 
   useEffect(() => {
     getAppSettings().then(s => {
@@ -56,15 +59,14 @@ export default function CurrentMatchPage() {
         const matchDb = await getCurrentMatch();
         setMatchData(matchDb);
 
-        const playersDb = await getMatchPlayers();
-        setPlayers(playersDb);
+        setPlayers(await getMatchPlayers());
 
         setTrainings(await getCurrentAwakeningRotation());
 
         const lobby = await getCustomLobby();
+        setBlocked(await checkBlocked(lobby, matchDb));
 
-        const decision = await checkBlocked(lobby, matchDb);
-        setBlocked(decision);
+        setLimitStatus(await isDodgeLimited());
 
         setRetryMessage(null);
         setLoading(false);
@@ -141,7 +143,7 @@ export default function CurrentMatchPage() {
               className="flex flex-col items-center justify-center h-full min-h-64 gap-2 px-6 text-center mt-24"
               exit={{ opacity: 0 }}
             >
-              <img
+              <AiMiImage
                 src={'/aimi/Cry.png'}
                 className="w-40 aspect-square rounded-xl object-cover mb-3"
               />
@@ -179,10 +181,18 @@ export default function CurrentMatchPage() {
                     <OutOfGamePanel />
                   ) : (
                     <>
-                      {shouldObfuscatePlayers && (
+                      {/* Only show one or the other. Limited takes priority since it's ~more~ limited */}
+                      {shouldObfuscatePlayers && !isLimited && (
                         <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
                           <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
-                          Players obfuscated until characters are locked in to prevent targeted banning in Ranked.
+                          Players are obfuscated until characters are locked in to prevent targeted banning in Ranked.
+                        </div>
+                      )}
+
+                      {isLimited && gameStatus === 'SETUP' && (
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg border bg-surface border-error/30 text-char text-xs">
+                          <WarningCircleIcon size={16} className="text-error shrink-0" weight="fill" />
+                          Players and Ranks are obfuscated until match starts because you are temporarily limited due to excessive Dodging.
                         </div>
                       )}
 
@@ -198,6 +208,7 @@ export default function CurrentMatchPage() {
                             teammates={blueTeam}
                             nameplateOpacity={nameplateOpacity}
                             compactMode={compactMode}
+                            isLimited={isLimited}
                           />
                         ))}
                       </div>

@@ -7,21 +7,13 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { CurrentMatchTable, MatchPlayersTable } from '../../types/database';
 import { TRAININGS } from '../../core/objects/trainings';
 import { getPlayerChar } from '../../core/database/queries';
-import { PlaystyleType } from '../../types/clarion';
 import clsx from 'clsx';
 import BasicPopover from '../UI/BasicPopover';
 import { getQueueObjectFromID } from '../../core/objects/queues';
 import { getQueueGroup } from './PairedPlayers';
 import PlayerProfile from './PlayerProfile';
 import { useDialogue } from '../UI/DialogueToast';
-
-const PLAYSTYLE_CLASSES: Record<Exclude<PlaystyleType, 'Generic Forward' | 'Generic Goalie'>, string> = {
-  'Brawler': 'text-match-brawler',
-  'Midfielder': 'text-match-midfielder',
-  'Hard Forward': 'text-match-hardfwd',
-  'Offensive Goalie': 'text-match-offgoalie',
-  'Defensive Goalie': 'text-match-defgoalie',
-};
+import { getPlaystyleClass } from '../../core/utilities/players';
 
 function getRankBadgeText(rankInfo: RankObject, rating: number | null | undefined) {
   if (rankInfo.tier === 'Unranked' || !rating) return 'Unranked';
@@ -50,8 +42,8 @@ function RankBadge({ text, color, compactMode }: { text: string, color: string, 
 
 
 export function PlayerCard(
-  {player, match, index, isAlly = false, isMvp = false, teammates = [], nameplateOpacity = 50, compactMode, }:
-  { player: MatchPlayersTable, match: CurrentMatchTable | undefined, index: number, isAlly?: boolean, isMvp?: boolean, teammates?: MatchPlayersTable[], nameplateOpacity?: number, compactMode?: boolean }
+  {player, match, index, isAlly = false, isMvp = false, teammates = [], nameplateOpacity = 50, compactMode }:
+  { player: MatchPlayersTable, match: CurrentMatchTable | undefined, index: number, isAlly?: boolean, isMvp?: boolean, teammates?: MatchPlayersTable[], nameplateOpacity?: number, compactMode?: boolean, isLimited?: boolean }
 ) {
   const rankInfo = getRankFromLP(player.rating);
   const queueGroup = getQueueGroup(player, teammates);
@@ -71,9 +63,7 @@ export function PlayerCard(
   const favChar = getPlayerChar(player.favChar, player.role, charQueue);
   const roleKey = (player.role?.toLowerCase() ?? null) as 'forward' | 'goalie' | null;
   const playstyleType = roleKey ? player.playstyle?.[roleKey]?.type : undefined;
-  const playstyleClass = playstyleType && playstyleType in PLAYSTYLE_CLASSES
-    ? PLAYSTYLE_CLASSES[playstyleType as keyof typeof PLAYSTYLE_CLASSES]
-    : null;
+  const playstyleClass = getPlaystyleClass(playstyleType);
   const peakRank = getRankFromLP(player.peakRating?.peakRating);
 
   let hideUsername = true;
@@ -87,7 +77,7 @@ export function PlayerCard(
     if (hideUsername) {
       showDialogue({
         variant: 'warning',
-        image: '/aimi/Tank.png',
+        image: '/aimi/Stop.webp',
         title: 'Sorry!',
         message: `In order to prevent targeting specific players, I can only show you usernames after each person has locked in a character.`,
         autoDismiss: 5000
@@ -102,7 +92,7 @@ export function PlayerCard(
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, duration: 0.25 }}
     >
-      <PlayerProfile player={player} obfuscate={hideUsername}>
+      <PlayerProfile player={player} obfuscate={hideUsername} isEnemy={!isAlly}>
       <button
         onClick={() => openUserOnCC(player.username)}
         className={`relative w-full text-left bg-surface-subtle border rounded-xl ${compactMode ? 'px-2 py-1' : 'px-4 py-2'} transition-colors cursor-pointer group shadow-xl overflow-hidden ${borderClass}`}
@@ -139,7 +129,7 @@ export function PlayerCard(
         <div className="relative flex items-center gap-3">
           {/* Rank icon */}
           <div className="shrink-0 w-18 flex flex-col items-center gap-1">
-            {player.rating == null ? (
+            {(player.rating == null) ? (
               <div className="w-18 h-18 flex items-center justify-center">
                 <div className="w-12 h-12 rounded-full border-2 border-surface-overlay border-t-primary animate-spin" />
               </div>

@@ -33,7 +33,8 @@
       "allow": [
         { "path": "**/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64/**" },
         { "path": "$HOME/.local/share/**"},
-        { "path": "$HOME/.steam/steam/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64/**"}
+        { "path": "$HOME/.steam/steam/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64/**"},
+        { "path": "$APPDATA/queue_pops/custom" }
       ]
     },
     {
@@ -45,6 +46,18 @@
         { "path": "**/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64/**" },
         { "path": "$HOME/.steam/steam/steamapps/common/OmegaStrikers/**"},
         { "path": "$HOME/.steam/steam/steamapps/compatdata/1869590/pfx/drive_c/users/steamuser/AppData/Local/OmegaStrikers/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-read-dir",
+      "allow": [
+        { "path": "**/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64/**" }
+      ]
+    },
+    {
+      "identifier": "fs:allow-stat",
+      "allow": [
+        { "path": "**/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64/**" }
       ]
     },
     {
@@ -101,6 +114,14 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         { "url": "steam://rungameid/1869590" }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-path",
+      "allow": [
+        { "path": "$APPDATA/logs" },
+        { "path": "**/steamapps/common/OmegaStrikers/OmegaStrikers/Binaries/Win64" },
+        { "path": "$APPDATA/queue_pops/custom" }
       ]
     }
   ]

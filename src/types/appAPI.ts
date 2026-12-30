@@ -1,53 +1,40 @@
 // This refers to the Ai.Mi App API at https://api.aimis.app.
 
 import { AppAPIRegion } from "../core/objects/regions"
+import { PlaystyleEnum } from "../core/overlay";
+import { Map } from "./clarion";
 import { GithubRelease } from "./github"
 
-// /v1/online
-export type OnlinePlayersV1 = {
+// POST /v3/online
+// Just returns the same as GETOnlinePlayersV3
+
+// GET /v3/online
+export type GETOnlinePlayersV3 = {
+  regions: Record<AppAPIRegion, OnlineObjectV3>,
+};
+
+export type QueueCounts = {
+  queueId: string,
+  count: number,
+};
+
+export type OnlineObjectV3 = {
   total: number,
   in_game: number,
   idling: number,
+  queuing: number,
   seen: number,
-}
+  queues: QueueCounts[],
+};
 
-// POST /v2/online
-export type POSTOnlinePlayersV2 = {
-  total: number,
-  in_game: number,
-  idling: number,
-  seen: number,
-  in_your_queue?: number,
-}
+// /v3/online/history
+export type HistoryPoint = Omit<OnlineObjectV3, 'queues'> & { at: Date };
 
-// GET /v2/online
-export type GETOnlinePlayersV2 = {
-  total: number,
-  in_game: number,
-  idling: number,
-  seen: number,
-  queues: {
-    queueId: string,
-    count: number,
-  }[],
-}
+export type OnlineHistoryV3 = {
+  regions: Record<AppAPIRegion, HistoryPoint[]>,
+  current?: Record<AppAPIRegion, OnlineObjectV3> | null,
+};
 
-
-// /v1/online/detailed
-export type OnlineHistoryV1 = {
-  counts: OnlinePlayersV1,
-  history: Record<AppAPIRegion, OnlineHistoryObjV1[]>
-}
-
-export type OnlineHistoryObjV1 = {
-  region: AppAPIRegion,
-  totalCount: number,
-  idleCount: number,
-  queueCount: number,
-  inGameCount: number,
-  seenCount: number,
-  createdAt: Date
-}
 
 // /v1/matches
 export type POSTMatchHistoryV1 = {
@@ -107,6 +94,34 @@ export type PairedPlayersV1 = {
   createdAt: Date
 }
 
+// /v1/maps
+export type DetailedMap = Map & {
+  topBans: {
+    characterId: string,
+    count: number
+  }[],
+}
+
+export type CombinedMaps = {
+  active: DetailedMap[],
+  all: Map[]
+}
+
+// /v1/profile/:playerId
+export type PATCHPlayerProfile = {
+  favoriteMapId: string | null;
+  favoritePlaystyle: PlaystyleEnum[];
+  commonBansById: string[];
+};
+
+export type PlayerProfile = PATCHPlayerProfile & {
+  playerId: string, // just the same thing back
+  donator: boolean, // future use
+  updatedAt: Date | null,
+  createdAt?: Date,
+}
+
+
 // /v1/updates
 export type VersionCheck = {
   updateAvailable: boolean,
@@ -119,3 +134,42 @@ export const PreferredDataSources = ['ClarionCorp', 'Cached', 'Odyssey'];
 
 export type ReleaseChannel = 'Stable' | 'Beta';
 export const ReleaseChannel = ['Stable', 'Beta'];
+
+
+// /v1/legal/...
+export type InlineText = string
+export type PolicySource = "remote" | "bundled"
+
+export type PolicyBlock =
+  | { type: "paragraph"; text: InlineText }
+  | { type: "list"; ordered?: boolean; items: InlineText[] }
+  | { type: "table"; columns: string[]; rows: InlineText[][] }
+  | { type: "callout"; tone: "info" | "warning"; text: InlineText }
+
+export interface PolicySection {
+  id: string
+  title: string
+  blocks: PolicyBlock[]
+}
+
+export interface PolicyDocument {
+  id: "privacy" | "terms"
+  version: number
+  effectiveDate: string
+  requiresReaccept: boolean
+  changeSummary?: string
+  contact: { email: string; discord: string }
+  sections: PolicySection[]
+}
+
+
+/** What GET /v1/alerts returns as an array */
+export type GlobalAlert = {
+  type: 'DIALOGUE', // make sure this is synced and setup with the enum
+  severity: 'INFO' | 'NOTICE' | 'SUCCESS' | 'WARNING' | 'DANGER' | 'CRITICAL',
+  title: string | null,
+  content: string,
+  icon: string, // full, remote URL of the image
+  updatedAt: Date | null,
+  createdAt: Date,
+}

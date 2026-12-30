@@ -1,7 +1,7 @@
 // Functions for bug and feedback reporting
 
 import { platform, version, arch, Platform, Arch } from '@tauri-apps/plugin-os';
-import { getHardwareInfo, getIdentityPath, getLogPath, getTempDir } from './system';
+import { getGPUModel, getHardwareInfo, getIdentityPath, getLogPath, getTempDir } from './system';
 import { appDataDir, join } from '@tauri-apps/api/path';
 import { getAppSettings } from '../database/queries';
 import { readDir, readTextFile } from '@tauri-apps/plugin-fs';
@@ -29,7 +29,8 @@ export type SysReport = {
       mount_point: string | undefined,
       type: 'SSD' | 'HDD' | 'Unknown' | undefined,
       total_space: number | undefined
-    } | null
+    } | null,
+    gpu?: string | null,
   },
 }
 
@@ -40,8 +41,9 @@ export async function gatherSystemInfo(): Promise<SysReport | null> {
     // Basic System Info
     const osPlatform = platform();
     const osVersion = version();
-    const osArch = arch()
+    const osArch = arch();
     const hwInfo = await getHardwareInfo();
+    const gpu = getGPUModel();
     
 
     // Basic Filepaths
@@ -73,7 +75,8 @@ export async function gatherSystemInfo(): Promise<SysReport | null> {
           mount_point: hwInfo.os_drive?.mount_point,
           type: hwInfo.os_drive?.kind,
           total_space: hwInfo.os_drive?.total_space
-        }
+        },
+        gpu,
       }
     }
   } catch (e) {

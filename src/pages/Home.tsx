@@ -1,15 +1,17 @@
 import { motion, type Variants } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { InfoIcon, BroadcastIcon } from "@phosphor-icons/react";
+import { InfoIcon, BroadcastIcon, WarningIcon } from "@phosphor-icons/react";
 import { AppContextType } from "../App";
 import { isProcessRunning } from "../core/bridgeListener";
 import { NAV_ITEMS } from "../core/objects/navigation";
-import { getAppSettings, getUser, upsertAppSettings } from "../core/database/queries";
 import { useDialogue } from "../components/UI/DialogueToast";
 import { AboutModal } from "../components/Navigation/AboutModal";
 import { OverlayModal } from "../components/Navigation/OverlayModal";
 import { ReloadReason } from "../types/storage";
+import { AiMiImage, AprilFoolsModal } from "../components/AprilFools";
+import { isAprilFools } from "../core/utilities/system";
+import { useGlitch } from "react-powerglitch";
 
 const containerVariants: Variants = {
   hidden: {},
@@ -35,7 +37,8 @@ export default function HomePage() {
   const [gameRunning, setGameRunning] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [overlayOpen, setOverlayOpen] = useState(false);
-  const { show: showDialogue, showQueue } = useDialogue();
+  const [aprilFoolsOpen, setAprilFoolsOpen] = useState(isAprilFools);
+  const { show: showDialogue } = useDialogue();
 
   const QUICK_LINKS = [
     { key: "about", label: "About", icon: <InfoIcon size={20} weight="duotone" />, onClick: () => setAboutOpen(true) },
@@ -44,48 +47,6 @@ export default function HomePage() {
 
   useEffect(() => {
     isProcessRunning('OmegaStrikers-Win64-Shipping.exe').then(setGameRunning);
-  }, []);
-  
-  // Welcome dialogue for new users
-  useEffect(() => {
-    const checkNewUser = async () => {
-      const settings = await getAppSettings();
-      if (!settings || settings.seenWelcome) return;
-      let usernameText = 'new user';
-      const user = await getUser();
-      if (user && user?.username) { usernameText = user.username};
-      await upsertAppSettings({ seenWelcome: true });
-      showQueue([
-        {
-          variant: 'aimi',
-          title: `Hello, ${usernameText}! (1/3)`,
-          message: "Welcome to the new Ai.Mi App! I'm Ai.Mi, and I'll be your assistant while playing Corestrike.",
-          image: '/aimi/Custom_Welcome_1.webp',
-          xlImage: true,
-          buttons: [{ label: 'Okay!', variant: 'aimi', dismisses: true }],
-        },
-        {
-          variant: 'aimi',
-          title: 'Need Help? (2/3)',
-          message: "You can call me from any page at any time by pressing F6 (or Fn + F6) on your keyboard!",
-          image: '/aimi/Custom_Welcome_2.webp',
-          xlImage: true,
-          buttons: [{ label: 'Got it, thanks!', variant: 'aimi', dismisses: true }],
-        },
-        {
-          variant: 'aimi',
-          title: 'Customization (3/3)',
-          message: "One last thing before I go, I recommend heading to Settings to really make the app your own!",
-          image: '/aimi/Custom_Welcome_3.webp',
-          xlImage: true,
-          buttons: [
-            { label: 'Open Settings', onClick: () => { navigate('/settings') }, variant: 'secondary', dismisses: true },
-            { label: 'Close', variant: 'surface', dismisses: true },
-          ],
-        }
-      ]);
-    };
-    checkNewUser();
   }, []);
 
   useEffect(() => {
@@ -96,7 +57,7 @@ export default function HomePage() {
       case 'ACCOUNT_CHANGE':
         showDialogue({
           variant: 'info',
-          image: '/aimi/Custom_Welcome_3.webp',
+          image: '/aimi/Gear.webp',
           title: 'App Reloaded!',
           message: `It appears you changed account without restarting the app. I've gone ahead and done that for you now. Happy Striking!`,
           xlImage: true,
@@ -108,6 +69,13 @@ export default function HomePage() {
         return;
     }
   }, []);
+
+  const headingGlitch = useGlitch({
+    playMode: 'always',
+    timing: { duration: 3000 },
+    glitchTimeSpan: { start: 0.5, end: 0.6 },
+    slice: { count: 4, hueRotate: true },
+  });
 
   return (
     <div className="relative min-h-[calc(100vh-3rem)]">
@@ -127,15 +95,15 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: "easeOut" }}
         >
-          <img
-            src={'/aimi/Custom_Greeting.webp'}
+          <AiMiImage
+            src={'/aimi/Full_Body.webp'}
             className="absolute z-0 -left-16 -bottom-36 w-96 aspect-square rounded-xl object-cover object-top brightness-90 antialiased"
             style={{
               maskImage: 'linear-gradient(to bottom, black 90%, transparent 100%)',
             }}
           />
           <div className="text-center py-32 translate-y-3 translate-x-7">
-            <h1 className="text-2xl font-extrabold tracking-tight text-char italic">
+            <h1 ref={isAprilFools() ? headingGlitch.ref : undefined} className="text-2xl font-extrabold tracking-tight text-char italic">
               How can I <span className="text-char-accent">help</span>?
             </h1>
           </div>
@@ -173,8 +141,23 @@ export default function HomePage() {
         </motion.div>
       </div>
 
+      {sessionStorage.getItem('isPATValid') === 'false' && (
+        <motion.div
+          className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-1.5 rounded-full border border-surface-border bg-surface-subtle text-char-subtle text-xs font-medium backdrop-blur-sm whitespace-nowrap"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: "easeOut", delay: 0.5 }}
+        >
+          <WarningIcon size={14} weight="fill" className="text-tertiary" />
+          Your account could not be validated, some features may be temporarily limited.
+        </motion.div>
+      )}
+
       <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
       <OverlayModal open={overlayOpen} onClose={() => setOverlayOpen(false)} />
+      {(isAprilFools() && sessionStorage.getItem("AF_Dismissed") !== "true") && (
+        <AprilFoolsModal open={aprilFoolsOpen} onClose={() => {setAprilFoolsOpen(false); sessionStorage.setItem("AF_Dismissed", "true")}} />
+      )}
     </div>
   );
 }

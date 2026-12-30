@@ -1,11 +1,12 @@
 // Just a central file to edit constant variables across updates.
 // I don't recommend changing this unless you know what you are doing.
 
-export const version = '2.0.0';
+export const version = '2.1.0';
 export const ClarionAPI = 'https://api.clarioncorp.net';
 export const OdyAPI = 'https://prometheus-proxy.odysseyinteractive.gg/api';
 export const AiMiAPI = 'https://api.aimis.app';
 // export const AiMiAPI = 'http://localhost:12240';
+// export const AiMiAPI = 'https://staging.aimis.app'; // oh wow another one
 export const StatusUrl = 'https://status.blals.com';
 export const LocalWebServer = 'http://127.0.0.1:47822'; // app now hosts a local webserver for stuff like Overlay
 

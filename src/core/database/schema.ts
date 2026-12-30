@@ -1,13 +1,15 @@
 import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
 import { MatchPlayer, TimelineEntry } from "../../types/ue4ss";
 import { Nameplate, QueueStates } from "../../types/database";
-import { PreferredDataSources, ReleaseChannel } from "../../types/appAPI";
+import { PlayerProfile, PreferredDataSources, QueueCounts, ReleaseChannel } from "../../types/appAPI";
 import { ProminentChar } from "../utilities/players";
 import { PlayerSeason, Playstyle, SmurfConfidence } from "../../types/clarion";
+import { OdyRegion } from "../objects/regions";
 
 // Only one row that stores basic app settings
 export const appSettings = sqliteTable("appSettings", {
   id: integer("id").primaryKey(),
+  lastLoadedVersion: text("lastLoadedVersion"), // so we can auto run checks/patches on new versions
   seenWelcome: integer("seenWelcome", { mode: "boolean" }).notNull().default(false), // going to the leave this one up here
   gameDirectory: text("gameDirectory"),
   drpcEnabled: integer("drpcEnabled", { mode: "boolean" }).notNull().default(true),
@@ -22,6 +24,7 @@ export const appSettings = sqliteTable("appSettings", {
   nameplateTransparency: integer("nameplateTransparency").notNull().default(50),
   useCustomCharArt: integer("useCustomCharArt", { mode: "boolean" }).notNull().default(true),
   compactMode: integer("compactMode", { mode: "boolean" }).notNull().default(false),
+  acceptedPrivacy: integer("acceptedPrivacy", { mode: "boolean" }).notNull().default(false), // privacy policy, dictates seeing new startup
   createdAt: integer("created_at", { mode: "timestamp" }),
 });
 
@@ -47,7 +50,7 @@ export const user = sqliteTable("user", {
   playerStatus: text("player_status").notNull(),
   displayNameStatus: text("display_name_status").notNull(),
   lastDisplayNameChangeTimestamp: integer("last_display_name_change_timestamp", { mode: "timestamp" }),
-  matchmakingRegion: text("matchmaking_region").notNull(),
+  matchmakingRegion: text("matchmaking_region").$type<OdyRegion>().notNull(),
   gameLiftRegionUrls: text("gamelift_region_urls", { mode: "json" }).$type<{ region: string; url: string }[]>().notNull().default([]),
   discordId: text("discord_id"), // nullable, no connection = null
   rating: integer("rating"),
@@ -63,6 +66,8 @@ export const auth = sqliteTable("auth", {
   odyRft: text("odyRft").notNull(),
   ccJwt: text("ccJwt"),
   appId: text("appId").notNull().$defaultFn(() => crypto.randomUUID()),
+  pat: text("pat"),
+  playerId: text("playerId"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
@@ -117,6 +122,8 @@ export const matchPlayers = sqliteTable("matchPlayers", {
   smurfProbability: text("smurfProbability").$type<SmurfConfidence>().notNull().default('none'),
   queueMates: text("queueMates", { mode: "json" }).$type<string[]>().notNull().default([]),
   nameplate: text("nameplate", { mode: "json" }).$type<Nameplate>(),
+  profile: text("profile", { mode: "json" }).$type<PlayerProfile>(),
+  online: integer("online", { mode: "boolean" }).notNull().default(false),
 });
 
 // Basic list of previous matches for local match history
@@ -179,7 +186,16 @@ export const onlinePlayers = sqliteTable("onlinePlayers", {
   in_game: integer("in_game").notNull().default(0),
   idling: integer("idling").notNull().default(0),
   seen: integer("seen").notNull().default(0),
-  in_your_queue: integer("in_your_queue"),
+  queues: text("queues", { mode: "json" }).$type<QueueCounts[]>().notNull().default([]),
 
   lastUpdated: integer("lastUpdated", { mode: "timestamp" }),
+});
+
+
+// This keeps track of every time the system flagged the player as dodging a game
+export const queueDodges = sqliteTable("queueDodges", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  version: integer("version"), // technically nullable, but should be incremented if detection proc. changes
+  queue: text("queue"),
+  createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
 });

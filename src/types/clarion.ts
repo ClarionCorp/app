@@ -76,6 +76,9 @@ export type Player = {
   currentSeason: number,
   createdAt: Date,
   updatedAt: Date,
+  app: {
+    online: boolean,
+  }
 }
 
 export type PlayerRating = {

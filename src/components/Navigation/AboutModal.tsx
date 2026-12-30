@@ -11,10 +11,11 @@ import {
 import { platform, version as osVersion, arch } from '@tauri-apps/plugin-os';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { getAppSettings, getUser } from '../../core/database/queries';
-import { formatBytes, getHardwareInfo, getIdentityPath, getTempDir, type HardwareInfo } from '../../core/utilities/system';
+import { formatBytes, getGPUModel, getHardwareInfo, getIdentityPath, getTempDir, type HardwareInfo } from '../../core/utilities/system';
 import { version as appVersion, ClarionAPI, OdyAPI, AiMiAPI } from '../../core/constants';
 import { getHeartbeat } from '../../core/bridgeListener';
 import type { AppSettingsTable, UserTable } from '../../types/database';
+import { AiMiImage } from '../AprilFools';
 
 const HEARTBEAT_STALE_AFTER_SECS = 300;
 
@@ -117,8 +118,8 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
             </button>
 
             <div className="flex flex-col items-center gap-2 px-5 pt-5 pb-3">
-              <img
-                src="/aimi/Plink.png"
+              <AiMiImage
+                src={'/aimi/Plink.png'}
                 alt=""
                 className="size-16 rounded-lg object-cover"
               />
@@ -136,6 +137,18 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
                     <Row label="Username" value={user?.username} />
                     <Row label="Player ID" value={user?.playerId} mono />
                     <Row label="Region" value={user?.matchmakingRegion} />
+                    <div className="flex items-center justify-between py-2">
+                      <span className="text-xs text-char-subtle">Valid PAT</span>
+                      {(() => {
+                        const isPATValid = sessionStorage.getItem('isPATValid') === 'true';
+                        const textColor = isPATValid ? 'text-success' : 'text-error';
+                        return (
+                          <span className={`flex items-center gap-1.5 text-xs font-medium ${textColor}`}>
+                            {isPATValid ? 'Yes' : 'No'}
+                          </span>
+                        );
+                      })()}
+                    </div>
                   </Section>
 
                   <Section icon={<HeartbeatIcon size={14} weight="duotone" />} title="Modloader">
@@ -163,6 +176,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
                   <Row label="Platform" value={`${platform()} (${osVersion()})`} />
                   <Row label="Architecture" value={arch()} />
                   <Row label="CPU" value={hardware?.cpu.brand} />
+                  <Row label="GPU" value={getGPUModel()} />
                   <Row
                     label="Cores"
                     value={hardware ? `${hardware.cpu.logical_cores} logical${hardware.cpu.physical_cores ? ` / ${hardware.cpu.physical_cores} physical` : ''}` : undefined}
